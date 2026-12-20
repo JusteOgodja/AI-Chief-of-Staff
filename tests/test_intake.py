@@ -68,3 +68,36 @@ def test_provider_outage_never_falls_back_or_creates_facts(tmp_path):
         assert conn.execute("SELECT COUNT(*) FROM messages").fetchone()[0] == 0
         assert reviews(conn) == []
     conn.close()
+
+
+def test_release_profile_reports_transition_and_isolates_candidates(tmp_path):
+    with sqlite3.connect(":memory:") as conn:
+        conn.executescript(SCHEMA)
+        write(tmp_path, "01.json", "open", "Calling a vote", offer="rc0")
+        write(tmp_path, "02.json", "opinion", "I vote -1", offer="rc0")
+        write(tmp_path, "03.json", "cancel", "The vote is cancelled", offer="rc0")
+        write(tmp_path, "04.json", "pass", "The new vote has passed", offer="rc1")
+
+        def extractor(body):
+            status = {"Calling a vote": "opened", "The vote is cancelled": "cancelled",
+                      "The new vote has passed": "approved"}.get(body)
+            return json.dumps({"facts": [{"field": "release_vote", "value": status,
+                                          "quote": body}] if status else []})
+
+        assert scan(conn, tmp_path, extractor, fields=("release_vote",)) == {
+            "processed": 3, "no_claims": 1
+        }
+        item, = reviews(conn)
+        assert (item["previous_value"], item["new_value"]) == ("opened", "cancelled")
+        assert "passed vote does not establish publication" in item["recommendation"]
+    conn.close()
+
+
+def test_release_evidence_from_old_quote_does_not_count(tmp_path):
+    with sqlite3.connect(":memory:") as conn:
+        conn.executescript(SCHEMA)
+        write(tmp_path, "01.json", "reply", "Thanks!\n> Calling a vote")
+        result = {"facts": [{"field": "release_vote", "value": "opened", "quote": "Calling a vote"}]}
+        assert scan(conn, tmp_path, lambda _: json.dumps(result), fields=("release_vote",)) == {"failed": 1}
+        assert reviews(conn) == []
+    conn.close()
