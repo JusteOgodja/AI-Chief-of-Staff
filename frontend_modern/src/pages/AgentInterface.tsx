@@ -4,8 +4,8 @@ import { motion } from "framer-motion";
 import {
   Brain,
   Cpu,
-  Lightbulb,
   User,
+  Lightbulb,
   Bell,
   Sparkles,
   MessageSquare,
@@ -33,6 +33,7 @@ export default function AgentInterface() {
     setCurrentQuery(query);
     setIsLoading(true);
     setError(null);
+    setResponse(null);
     setQueryHistory((prev) => [query, ...prev.filter((q) => q !== query)].slice(0, 10));
     
     try {
@@ -116,10 +117,10 @@ export default function AgentInterface() {
                 </div>
                 <div>
                   <span className="text-sm font-semibold text-foreground">
-                    {response.orchestration.agent_used}
+                    {response.orchestration?.agent_used ?? "Assistant"}
                   </span>
                   <p className="text-[11px] text-muted-foreground">
-                    {response.orchestration.graph_nodes} nodes · {response.orchestration.graph_edges} edges · {response.orchestration.truth_entries} entries
+                    {response.orchestration ? `${response.orchestration.graph_nodes} nodes · ${response.orchestration.graph_edges} edges · ${response.orchestration.truth_entries} entries` : ""}
                   </p>
                 </div>
                 {currentQuery && (
@@ -153,13 +154,13 @@ export default function AgentInterface() {
                 <div className="space-y-2">
                   {response.results.map((r, i) => (
                     <div key={i} className="flex items-start gap-3 rounded-lg border border-border bg-card/50 p-3">
-                      <NodeBadge type={r.type === "decision" ? "decision" : r.type} />
+                      {(r.type === "decision" || r.type === "topic" || r.type === "person") && <NodeBadge type={r.type} />}
                       <div className="min-w-0 flex-1">
                         <p className="text-sm text-foreground">{r.content}</p>
                         <div className="mt-1.5 flex items-center gap-2 text-[11px] text-muted-foreground">
-                          <span>Type: {r.type}</span>
-                          <span>·</span>
-                          <span>{new Date(r.timestamp).toLocaleString("en-US")}</span>
+                          {r.type && <span>Type: {r.type}</span>}
+                          {r.timestamp && <span>{new Date(r.timestamp).toLocaleString("en-US")}</span>}
+                          {r.source && <span>Source: {r.source}</span>}
                           {r.version && (
                             <>
                               <span>·</span>
@@ -185,14 +186,14 @@ export default function AgentInterface() {
                 <div className="space-y-2">
                   {response.changes.map((c, i) => (
                     <div key={i} className="flex items-start gap-3 rounded-lg border border-border bg-card/50 p-3">
-                      <NodeBadge type={c.type === "fact" ? "person" : c.type} />
+                      {(c.type === "decision" || c.type === "topic") ? <NodeBadge type={c.type} /> : <span className="text-xs text-muted-foreground">{c.type}</span>}
                       <div className="min-w-0 flex-1">
                         <p className="text-sm text-foreground">{c.content}</p>
                         <div className="mt-1.5 flex items-center gap-2 text-[11px] text-muted-foreground">
                           <span>{new Date(c.timestamp).toLocaleString("en-US")}</span>
                           <span>·</span>
-                          <span>{c.source}</span>
-                          <span className="rounded-full border border-border px-1.5 py-0.5 text-[10px]">v{c.version}</span>
+                          {c.source && <span>{c.source}</span>}
+                          {c.version != null && <span className="rounded-full border border-border px-1.5 py-0.5 text-[10px]">v{c.version}</span>}
                         </div>
                       </div>
                     </div>

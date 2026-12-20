@@ -1,21 +1,28 @@
-import { useState, useMemo, useCallback, useRef, useEffect } from "react";
+import { useState, useMemo, useRef, useEffect } from "react";
 import { motion } from "framer-motion";
 import { Search, ZoomIn, ZoomOut, Maximize2, Filter } from "lucide-react";
 import AppLayout from "@/components/layout/AppLayout";
 import NodeBadge from "@/components/shared/NodeBadge";
-import type { GraphNode, NodeType } from "@/lib/types";
+import type { NodeType } from "@/lib/types";
+import { apiClient, type GraphEdgeInfo, type GraphStats, type NodeInfo } from "@/lib/api";
+
+type GraphNode = NodeInfo & { type: NodeType };
+
+function isGraphNode(node: NodeInfo): node is GraphNode {
+  return node.type === "person" || node.type === "topic" || node.type === "decision";
+}
 
 type FilterType = "all" | NodeType;
 
 // Simple force-layout positions (pre-computed-ish with some variation)
-function layoutNodes(nodes: any[], width: number, height: number): (any & { x: number; y: number })[] {
+function layoutNodes(nodes: GraphNode[], width: number, height: number): (GraphNode & { x: number; y: number })[] {
   const cx = width / 2;
   const cy = height / 2;
   const people = nodes.filter((n) => n.type === "person");
   const topics = nodes.filter((n) => n.type === "topic");
   const decisions = nodes.filter((n) => n.type === "decision");
 
-  const placeCircle = (items: any[], radius: number, offset: number) =>
+  const placeCircle = (items: GraphNode[], radius: number, offset: number) =>
     items.map((n, i) => {
       const angle = (2 * Math.PI * i) / items.length + offset;
       return { ...n, x: cx + radius * Math.cos(angle), y: cy + radius * Math.sin(angle) };
@@ -41,29 +48,28 @@ const nodeColorsLight: Record<NodeType, string> = {
 };
 
 export default function KnowledgeGraph() {
-  const [nodes, setNodes] = useState<any[]>([]);
-  const [edges, setEdges] = useState<any[]>([]);
-  const [graphStats, setGraphStats] = useState<any>(null);
+  const [nodes, setNodes] = useState<GraphNode[]>([]);
+  const [edges, setEdges] = useState<GraphEdgeInfo[]>([]);
+  const [graphStats, setGraphStats] = useState<GraphStats | null>(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    const loadData = async () => {
-      try {
-        const [statsData, nodesData] = await Promise.all([
-          fetch('http://localhost:8000/api/graph/stats').then(r => r.json()),
-          fetch('http://localhost:8000/api/graph/nodes?limit=100').then(r => r.json())
-        ]);
-        setGraphStats(statsData);
-        setNodes(nodesData.nodes || []);
-        setEdges([]); // We'll implement edges API later
-      } catch (error) {
-        console.error('Failed to load graph data:', error);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    loadData();
+    let active = true;
+    Promise.all([apiClient.getGraphStats(), apiClient.getNodes(undefined, 100), apiClient.getEdges()])
+      .then(([stats, nodeData, edgeData]) => {
+        if (!active) return;
+        setGraphStats(stats);
+        setNodes(nodeData.nodes.filter(isGraphNode));
+        setEdges(edgeData.edges);
+      })
+      .catch(() => {
+        if (active) setError("Could not reach the knowledge graph API. Check that the local backend is running.");
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => { active = false; };
   }, []);
 
   const [filter, setFilter] = useState<FilterType>("all");
@@ -90,7 +96,7 @@ export default function KnowledgeGraph() {
     if (filter !== "all") filteredNodes = filteredNodes.filter((n) => n.type === filter);
     if (searchTerm) {
       const s = searchTerm.toLowerCase();
-      filteredNodes = filteredNodes.filter((n) => n.id.toLowerCase().includes(s));
+      filteredNodes = filteredNodes.filter((n) => n.id.toLowerCase().includes(s) || n.label.toLowerCase().includes(s));
     }
     return filteredNodes;
   }, [nodes, filter, searchTerm]);
@@ -121,7 +127,7 @@ export default function KnowledgeGraph() {
         return { edge: e, node: other };
       })
       .filter((c) => c.node);
-  }, [selectedNode]);
+  }, [selectedNode, edges, nodes]);
 
   return (
     <AppLayout>
@@ -147,6 +153,9 @@ export default function KnowledgeGraph() {
             </div>
           </div>
         </div>
+
+        {loading && <p role="status" className="text-sm text-muted-foreground">Loading knowledge graph…</p>}
+        {error && <p role="alert" className="rounded-lg border border-destructive/50 p-3 text-sm">{error}</p>}
 
         {/* Filters */}
         <div className="flex flex-wrap items-center gap-2">

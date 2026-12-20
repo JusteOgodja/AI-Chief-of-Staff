@@ -96,7 +96,7 @@ def graph_to_json(G: nx.DiGraph, path: Path | None = None) -> dict | None:
         nodes.append({"id": n, **data})
     links = []
     for u, v, data in G.edges(data=True):
-        links.append({"source": u, "target": v, **{k: v for k, v in data.items() if k != "edge_type"}})
+        links.append({**data, "source": u, "target": v})
     out = {"nodes": nodes, "links": links}
     if path:
         path.parent.mkdir(parents=True, exist_ok=True)

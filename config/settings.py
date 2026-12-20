@@ -16,8 +16,8 @@ class Settings(BaseSettings):
     raw_data_dir: Path = data_dir / "raw"
     processed_data_dir: Path = data_dir / "processed"
 
-    # LLM: "ollama" = local (default), "none" = heuristics, "openai" = API
-    llm_provider: str = "ollama"
+    # LLM: "ollama" = local, "none" = heuristics (default), "openai" = API
+    llm_provider: str = "none"
     openai_api_key: str = ""
     openai_model: str = "gpt-4o-mini"
     openai_model_extraction: str = "gpt-4o-mini"

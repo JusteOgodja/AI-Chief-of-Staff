@@ -1,0 +1,34 @@
+# Python and local environments
+.venv/
+.venv-*/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+.ruff_cache/
+
+# Local configuration and secrets
+.env
+.env.*
+!.env.example
+
+# Generated or private data stays local; only explicit synthetic fixtures are tracked
+data/raw/*
+data/processed/*
+!data/raw/.gitkeep
+!data/raw/emails.csv
+!data/processed/.gitkeep
+!data/processed/graph.json
+!data/processed/truth.json
+
+# Frontend and editors
+node_modules/
+dist/
+coverage/
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# npm is the sole supported package manager for this checkout
+/frontend_modern/bun.lockb

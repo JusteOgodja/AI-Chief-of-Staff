@@ -4,7 +4,7 @@ import { CalendarClock, GitBranch, Lightbulb, FileText, Clock, Filter, Search } 
 import AppLayout from "@/components/layout/AppLayout";
 import MetricCard from "@/components/shared/MetricCard";
 import NodeBadge from "@/components/shared/NodeBadge";
-import { apiClient } from "@/lib/api";
+import { apiClient, type ChangesResponse } from "@/lib/api";
 
 type TypeFilter = "all" | "decision" | "topic" | "fact";
 
@@ -28,7 +28,7 @@ function formatTimestamp(ts: string) {
 export default function WhatChanged() {
   const [filter, setFilter] = useState<TypeFilter>("all");
   const [searchTerm, setSearchTerm] = useState("");
-  const [changes, setChanges] = useState<any>(null);
+  const [changes, setChanges] = useState<ChangesResponse | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -63,7 +63,7 @@ export default function WhatChanged() {
           <div>
             <h1 className="text-2xl font-bold text-foreground">What Changed</h1>
             <p className="text-sm text-muted-foreground">
-              Real-time tracking of organizational changes — last 48 hours.
+              Real-time tracking of organizational changes — last 24 hours.
             </p>
           </div>
           <div className="relative">
@@ -85,7 +85,7 @@ export default function WhatChanged() {
             value={changes?.summary?.total_changes || 0}
             icon={CalendarClock}
             variant="primary"
-            trend={{ value: 12, label: "vs yesterday" }}
+
             delay={0}
           />
           <MetricCard
@@ -93,7 +93,7 @@ export default function WhatChanged() {
             value={changes?.summary?.new_decisions || 0}
             icon={GitBranch}
             variant="warning"
-            trend={{ value: 3, label: "this week" }}
+
             delay={0.05}
           />
           <MetricCard
@@ -101,7 +101,7 @@ export default function WhatChanged() {
             value={changes?.summary?.new_topics || 0}
             icon={Lightbulb}
             variant="accent"
-            trend={{ value: 8, label: "this week" }}
+
             delay={0.1}
           />
           <MetricCard
@@ -109,7 +109,7 @@ export default function WhatChanged() {
             value={changes?.summary?.new_facts || 0}
             icon={FileText}
             variant="primary"
-            trend={{ value: 5, label: "this week" }}
+
             delay={0.15}
           />
         </div>
