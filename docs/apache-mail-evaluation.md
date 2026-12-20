@@ -42,3 +42,26 @@ The most important follow-up is to distinguish formal announcements and
 results from participant votes before writing a status. Then measure the same
 criteria on an independent set, including the correctness of both linked
 sources, not only the presence of an alert.
+
+## Validation after separating formal decisions and ballots
+
+On the same seven-message development set, classifications improved from
+3/7 to 7/7. The Polaris cancellation now links to the original opening
+rather than to an individual ballot. The independent replay covered seven
+additional messages from Airflow, Karaf, NetBeans and ZooKeeper: 5/7 correct,
+with both individual ballots ignored and no false state changes. Airflow's
+opening and approval matched their original source IDs. One NetBeans
+approval and one ZooKeeper opening were missed because their wording did
+not match the permitted evidence rules. Replays created no duplicates.
+
+The post-fix Apache samples used the explicit rules or abstained; they do not
+establish LLM accuracy on new ambiguous wording. The LLM fallback and rejection
+of unsupported evidence are covered with unit tests. The backend suite passed
+20 tests. These results apply to the limited pilot and do not warrant a broad
+reliability claim for arbitrary email input.
+
+Run the independent replay against the separate, locally downloaded inputs:
+
+```powershell
+python -m scripts.evaluate_apache data/processed/apache-eval independent-run-id --holdout
+```
