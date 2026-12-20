@@ -8,6 +8,7 @@ const routeNames: Record<string, { label: string; description: string }> = {
   "/agent": { label: "AI Agent", description: "Intelligent query interface" },
   "/changes": { label: "What Changed", description: "Organizational change tracking" },
   "/conflicts": { label: "Conflicts & Alerts", description: "Contradiction and overload detection" },
+  "/review": { label: "Needs review", description: "Read-only review queue" },
 };
 
 export default function TopBar() {

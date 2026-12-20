@@ -65,3 +65,24 @@ Run the independent replay against the separate, locally downloaded inputs:
 ```powershell
 python -m scripts.evaluate_apache data/processed/apache-eval independent-run-id --holdout
 ```
+
+## Review-queue verification
+
+The two prior misses now appear in Needs review. A local model proposed
+approval for NetBeans with exact authored evidence. ZooKeeper remained visible
+without a suggested status when no usable evidence was returned. Neither was
+automatically added to the facts table. The API returned both items when
+explicitly configured for the local proof database; duplicate replay did not
+create new items.
+
+A separate 41-message Apache set covered 40 release-candidate scopes:
+29 annotated decisions and 12 non-decisions. In the resilience pass with
+the model deliberately disabled, 14 decisions were classified correctly
+automatically, 11 were held for review, and 4 still passed silently.
+No incorrect automatic status, false automatic alert or off-topic queue
+item was observed in that pass. All 14 automatic quotations matched the
+authored input literally; 7 overlapped the reference excerpt. Literal
+overlap is not a complete measure of whether a quote supports the status.
+This pass evaluates the offline safety net, not the LLM accuracy on 41 messages.
+
+The raw mail and annotation excerpts remain local and excluded from Git.

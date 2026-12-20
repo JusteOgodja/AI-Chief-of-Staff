@@ -3,6 +3,8 @@
  * Connects frontend to FastAPI backend
  */
 
+import { z } from "zod";
+
 const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL ?? '').replace(/\/$/, '');
 
 export interface QueryRequest {
@@ -115,6 +117,25 @@ export interface OverloadResponse {
   recommendation: string;
 }
 
+
+const reviewQueueItemSchema = z.object({
+  message_id: z.string(),
+  scope: z.string(),
+  reason: z.string(),
+  proposed_status: z.string().nullable(),
+  quote: z.string().nullable(),
+});
+
+const reviewQueueSchema = z.object({
+  enabled: z.boolean(),
+  items: z.array(reviewQueueItemSchema),
+  total: z.number().int().nonnegative(),
+});
+
+export type ReviewQueueItem = z.infer<typeof reviewQueueItemSchema>;
+export type ReviewQueueResponse = z.infer<typeof reviewQueueSchema>;
+
+
 class ApiClient {
   private baseUrl: string;
 
@@ -191,6 +212,16 @@ class ApiClient {
   async checkOverload(personEmail: string): Promise<OverloadResponse> {
     return this.request<OverloadResponse>(`/api/overload/${encodeURIComponent(personEmail)}`);
   }
+
+
+  async getReviewQueue(signal?: AbortSignal): Promise<ReviewQueueResponse> {
+    const response = await this.request<unknown>('/api/intake/review-queue', {
+      method: 'GET',
+      signal,
+    });
+    return reviewQueueSchema.parse(response);
+  }
+
 
   // Health check
   async healthCheck(): Promise<{ status: string; graph_nodes: number; truth_entries: number }> {

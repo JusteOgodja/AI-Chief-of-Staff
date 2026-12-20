@@ -9,6 +9,7 @@ import KnowledgeGraph from "./pages/KnowledgeGraph";
 import AgentInterface from "./pages/AgentInterface";
 import WhatChanged from "./pages/WhatChanged";
 import Conflicts from "./pages/Conflicts";
+import NeedsReview from "./pages/NeedsReview";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -33,6 +34,7 @@ const App = () => (
           <Route path="/agent" element={<AgentInterface />} />
           <Route path="/changes" element={<WhatChanged />} />
           <Route path="/conflicts" element={<Conflicts />} />
+          <Route path="/review" element={<NeedsReview />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </BrowserRouter>

@@ -24,7 +24,7 @@ def in_annotation(quote, evidence):
     return False
 
 
-def run(manifest: Path, name: str, port: int):
+def run(manifest: Path, name: str, port: int, without_model: bool = False):
     root = manifest.resolve().parent
     cases = json.loads(manifest.read_text(encoding="utf-8-sig"))["cases"]
     keys = [case["source_id"] for case in cases]
@@ -34,7 +34,11 @@ def run(manifest: Path, name: str, port: int):
     inbox = work / "inbox"
     inbox.mkdir(parents=True)
     db_path = work / "run.sqlite3"
-    extractor = ReleaseVoteExtractor(OllamaExtractor("qwen2.5-coder:3b", port, RELEASE_SYSTEM))
+    def unavailable(_):
+        raise RuntimeError("Model disabled for the fallback resilience pass")
+
+    model = unavailable if without_model else OllamaExtractor("qwen2.5-coder:3b", port, RELEASE_SYSTEM)
+    extractor = ReleaseVoteExtractor(model)
     results = []
     with closing(connect(db_path)) as db:
         for idx, case in enumerate(cases):
@@ -72,6 +76,7 @@ def run(manifest: Path, name: str, port: int):
     positives = [r for r in results if r["expected"] is not None]
     negatives = [r for r in results if r["expected"] is None]
     report = {
+        "model_enabled": not without_model,
         "cases": len(results), "expected_decisions": len(positives), "expected_non_decisions": len(negatives),
         "automatic_correct": sum(r["automatic"] == r["expected"] for r in positives),
         "automatic_wrong_status": sum(r["automatic"] not in (None, r["expected"]) for r in positives),
@@ -96,7 +101,8 @@ if __name__ == "__main__":
     parser.add_argument("manifest", type=Path)
     parser.add_argument("run_id")
     parser.add_argument("--port", type=int, default=11434)
+    parser.add_argument("--without-model", action="store_true")
     args = parser.parse_args()
     if not re.fullmatch(r"[\w-]+", args.run_id):
         parser.error("Use a simple run folder name")
-    run(args.manifest, args.run_id, args.port)
+    run(args.manifest, args.run_id, args.port, args.without_model)

@@ -6,6 +6,7 @@ import {
   Network,
   Brain,
   CalendarClock,
+  ClipboardList,
   AlertTriangle,
   ChevronLeft,
   Zap,
@@ -17,6 +18,7 @@ const navItems = [
   { to: "/agent", icon: Brain, label: "AI Agent" },
   { to: "/changes", icon: CalendarClock, label: "What Changed" },
   { to: "/conflicts", icon: AlertTriangle, label: "Conflicts & Alerts" },
+  { to: "/review", icon: ClipboardList, label: "Needs review" },
 ];
 
 export default function AppSidebar() {
@@ -58,6 +60,7 @@ export default function AppSidebar() {
             <NavLink
               key={item.to}
               to={item.to}
+              aria-label={item.label}
               className={`group relative flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-all duration-200 ${
                 isActive
                   ? "bg-sidebar-accent text-sidebar-primary-foreground"

@@ -1,0 +1,94 @@
+import { useQuery } from "@tanstack/react-query";
+import { AlertCircle, ClipboardList } from "lucide-react";
+import AppLayout from "@/components/layout/AppLayout";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { apiClient, type ReviewQueueItem } from "@/lib/api";
+
+function withoutSourceUrls(value: string) {
+  return value.replace(/\b(?:(?:https?|ftp|file):\/\/|www\.)[^\s<>"']+/gi, "[link omitted]");
+}
+
+function ReviewItem({ item }: { item: ReviewQueueItem }) {
+  return (
+    <li className="min-w-0">
+      <Card className="h-full">
+        <CardHeader className="gap-1">
+          <CardTitle className="break-words text-base">{withoutSourceUrls(item.scope) || "Unknown scope"}</CardTitle>
+          <CardDescription className="break-all">Message ID: {withoutSourceUrls(item.message_id)}</CardDescription>
+        </CardHeader>
+        <CardContent className="flex flex-col items-start gap-3 text-sm">
+          <div className="w-full min-w-0">
+            <p className="font-medium">Why it needs review</p>
+            <p className="whitespace-pre-wrap break-words text-muted-foreground">{withoutSourceUrls(item.reason)}</p>
+          </div>
+          {item.proposed_status && (
+            <Badge variant="outline" className="max-w-full whitespace-normal break-all">
+              Proposed status: {withoutSourceUrls(item.proposed_status)}
+            </Badge>
+          )}
+          {item.quote && (
+            <figure className="w-full min-w-0">
+              <figcaption className="mb-1 font-medium">Excerpt</figcaption>
+              <blockquote className="whitespace-pre-wrap break-words border-l-2 border-border pl-3 text-muted-foreground">
+                {withoutSourceUrls(item.quote)}
+              </blockquote>
+            </figure>
+          )}
+        </CardContent>
+      </Card>
+    </li>
+  );
+}
+
+export default function NeedsReview() {
+  const { data, isPending, isError } = useQuery({
+    queryKey: ["intake", "review-queue"],
+    queryFn: ({ signal }) => apiClient.getReviewQueue(signal),
+    retry: false,
+  });
+
+  return (
+    <AppLayout>
+      <section className="flex min-w-0 flex-col gap-6" aria-labelledby="needs-review-heading">
+        <header className="flex flex-col gap-2">
+          <h1 id="needs-review-heading" className="flex items-center gap-2 text-2xl font-bold">
+            <ClipboardList className="size-6 shrink-0 text-primary" aria-hidden="true" />
+            Needs review
+          </h1>
+          <p className="text-sm text-muted-foreground">
+            These signals are read-only. Proposed statuses are not official decisions.
+          </p>
+        </header>
+
+        {isPending ? (
+          <p role="status" className="text-sm text-muted-foreground">Loading review queue…</p>
+        ) : isError || !data ? (
+          <Alert variant="destructive">
+            <AlertCircle aria-hidden="true" />
+            <AlertTitle>Could not load the review queue.</AlertTitle>
+            <AlertDescription>Check that the backend is running and reload this page.</AlertDescription>
+          </Alert>
+        ) : !data.enabled ? (
+          <p role="status" className="text-sm text-muted-foreground">The review queue is disabled.</p>
+        ) : data.items.length === 0 ? (
+          <p role="status" className="text-sm text-muted-foreground">No items need review.</p>
+        ) : (
+          <div className="flex min-w-0 flex-col gap-3">
+            <h2 className="text-sm font-medium">
+              {data.total === data.items.length
+                ? data.total + (data.total === 1 ? " item" : " items")
+                : "Showing " + data.items.length + " of " + data.total + " items"}
+            </h2>
+            <ul className="grid min-w-0 gap-4" aria-label="Review queue items">
+              {data.items.map((item, index) => (
+                <ReviewItem key={item.message_id + ":" + item.scope + ":" + index} item={item} />
+              ))}
+            </ul>
+          </div>
+        )}
+      </section>
+    </AppLayout>
+  );
+}
