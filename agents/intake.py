@@ -11,6 +11,8 @@ from pathlib import Path
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from agents.review_pending import ReviewNeeded
+
 MAX_FILE_BYTES = 65_536
 FIELDS = ("data_gb", "validity_days", "price")
 
@@ -113,6 +115,10 @@ CREATE TABLE IF NOT EXISTS facts (
     message_id TEXT NOT NULL, field TEXT NOT NULL, value TEXT NOT NULL, quote TEXT NOT NULL,
     PRIMARY KEY (message_id, field)
 );
+CREATE TABLE IF NOT EXISTS pending_interpretations (
+    message_id TEXT PRIMARY KEY, scope TEXT NOT NULL, reason TEXT NOT NULL,
+    proposed_status TEXT, quote TEXT
+);
 CREATE TABLE IF NOT EXISTS reviews (
     id INTEGER PRIMARY KEY, offer_id TEXT NOT NULL, field TEXT NOT NULL,
     previous_id TEXT NOT NULL, message_id TEXT NOT NULL,
@@ -183,6 +189,13 @@ def process_file(conn, path: Path, extractor, fields=FIELDS) -> str:
 
         try:
             facts = parse_facts(extractor, message.body, fields)
+        except ReviewNeeded as pending:
+            conn.execute("INSERT INTO messages VALUES (?, ?, ?)",
+                         (message.message_id, message.offer_id, message.body))
+            conn.execute("INSERT INTO pending_interpretations VALUES (?,?,?,?,?)",
+                         (message.message_id, message.offer_id, pending.reason,
+                          pending.proposed_status, pending.quote))
+            return record("pending_review", pending.reason)
         except Exception:
             # Keep provider errors out of the journal: they may contain the original text.
             return record("failed", "Model unavailable or invalid extraction; review before retrying")

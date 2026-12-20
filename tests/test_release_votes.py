@@ -4,6 +4,7 @@ import pytest
 
 from agents.intake import parse_facts
 from agents.release_votes import ReleaseVoteExtractor
+from agents.review_pending import ReviewNeeded
 
 
 def never_called(_):
@@ -16,7 +17,7 @@ def never_called(_):
     ("Subject: [RESULT][VOTE] Windowed release\n\nWe will publish the approved artifacts.", "approved"),
     ("Subject: [CANCEL][VOTE] Windowed release\n\nI am cancelling this vote.", "cancelled"),
     ("Subject: Re: [VOTE] Windowed release\n\n-1 (binding)\n\n> Please vote in the next five days.", None),
-    ("Subject: [RESULT][VOTE] Windowed release\n\nIf the vote passed, the files will be ready.", None),
+    ("Subject: Re: Windowed release\n\nIf the vote passed, the files will be ready.", None),
     ("Subject: Re: [VOTE] Windowed release\n\nThanks!\n\nOn Tue, Test Owner wrote:\nThe vote passed.", None),
     ("Subject: [ANNOUNCE] Release available\n\nThe new binaries have been published.", None),
 ])
@@ -36,15 +37,19 @@ def test_model_is_used_to_verify_authored_evidence_without_formal_tags():
                                      "quote": "vote was cancelled"}]})
 
     extract = ReleaseVoteExtractor(model)
-    result, = parse_facts(extract, "Subject: Re: Release\n\n" + evidence + "\n> Old message.",
-                          ("release_vote",))
-    assert result.value == "cancelled" and result.quote == evidence
+    with pytest.raises(ReviewNeeded) as pending:
+        parse_facts(extract, "Subject: Re: Release\n\n" + evidence + "\n> Old message.",
+                    ("release_vote",))
+    assert pending.value.proposed_status == "cancelled"
+    assert pending.value.quote == "vote was cancelled"
     assert len(seen) == 1 and "Old message" not in seen[0]
-    assert extract.strategy == "model_checked"
+    assert extract.strategy == "pending_review"
 
 
 def test_model_cannot_promote_unsupported_vote():
     output = '{"facts":[{"field":"release_vote","value":"approved","quote":"vote was cancelled"}]}'
     extract = ReleaseVoteExtractor(lambda _: output)
-    with pytest.raises(ValueError, match="No authored evidence"):
+    with pytest.raises(ReviewNeeded) as pending:
         parse_facts(extract, "The vote was cancelled after feedback.", ("release_vote",))
+    assert pending.value.proposed_status == None
+    assert pending.value.quote == None

@@ -2,6 +2,8 @@
 import json
 import re
 
+from agents.review_pending import ReviewNeeded
+
 
 SUBJECT = re.compile(r"^\s*Subject:\s*([^\n]+)\n+", re.I)
 HISTORY = re.compile(r"(?im)^(?:\s*>|\s*On .+wrote:\s*$|\s*-+Original Message-+|\s*From:\s|\s*De:\s)")
@@ -70,21 +72,28 @@ class ReleaseVoteExtractor:
                     or only == "cancelled" and "CANCEL" in tags):
                 status = only
                 self.strategy = "explicit_archive_marker"
-        if not ballot and status is None and candidates:
-            # The model cannot turn unrelated text into an authoritative status.
-            result = json.loads(self.model(authored))
-            self.strategy = "model_checked"
-            facts = result.get("facts")
-            if not isinstance(facts, list) or len(facts) > 1:
-                raise ValueError("Invalid vote extraction")
-            if facts:
+        formal = bool(set(tags) & {"VOTE", "RESULT", "CANCEL"})
+        is_reply = bool(re.match(r"^\s*(?:re|fw|fwd|aw|sv):", subject, re.I))
+        if not ballot and status is None and (candidates or (formal and not is_reply)):
+            # Record tentative interpretations separately; never update official facts.
+            self.strategy = "pending_review"
+            try:
+                result = json.loads(self.model(authored))
+                facts = result.get("facts")
+                if not isinstance(facts, list) or len(facts) != 1:
+                    raise ValueError("Expected one proposed interpretation")
                 fact = facts[0]
-                quote = fact["quote"]
-                if (fact.get("field") != "release_vote" or fact.get("value") not in candidates
-                        or not isinstance(quote, str) or not quote
-                        or quote not in candidates[fact["value"]]):
-                    raise ValueError("No authored evidence for the proposed vote status")
-                status = fact["value"]
+                quote = fact.get("quote")
+                proposal = fact.get("value")
+                if (fact.get("field") != "release_vote" or proposal not in CUES
+                        or not isinstance(quote, str) or not 3 <= len(quote) <= 500
+                        or quote not in authored
+                        or (candidates and (proposal not in candidates or quote not in candidates[proposal]))):
+                    raise ValueError("Unsupported proposal")
+            except Exception:
+                raise ReviewNeeded("Unclear vote wording or missing usable evidence") from None
+            raise ReviewNeeded("Tentative interpretation; verify the source before accepting",
+                               proposal, quote)
         return json.dumps({"facts": [
             {"field": "release_vote", "value": status, "quote": candidates[status]}
         ] if status else []}, ensure_ascii=False)
