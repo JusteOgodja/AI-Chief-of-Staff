@@ -26,3 +26,19 @@ email contents, and does not send mail or update any external system.
 ```powershell
 python -m scripts.evaluate_apache data/processed/apache-eval unique-run-id
 ```
+
+## Pilot on 2026-12-20
+
+Local Ollama, qwen2.5-coder:3b, seven public messages (Superset and Polaris).
+Three expected labels were matched: two vote openings and one cancellation.
+Two individual negative votes were incorrectly labeled as vote openings; a
+positive individual vote and the official result did not produce a valid
+extraction. One human review was recorded for the Polaris cancellation, but it
+cited an individual reply instead of the original opening as its previous
+source. Replaying the same inputs created no duplicates. The 10 automated
+tests passed. This was a small diagnostic set, not a general accuracy estimate.
+
+The most important follow-up is to distinguish formal announcements and
+results from participant votes before writing a status. Then measure the same
+criteria on an independent set, including the correctness of both linked
+sources, not only the presence of an alert.
