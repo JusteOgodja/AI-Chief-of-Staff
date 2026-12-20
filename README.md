@@ -57,3 +57,7 @@ npm run build
 To test HTTP directly: `curl http://127.0.0.1:8000/api/health`. The API tests exercise health, queries, conflict and overload outputs, validation, edge serialization and graph connections.
 
 Do not commit a real `.env`, Python environments, caches, or organizational messages. `.env.example` documents optional extraction configuration; keep real provider credentials only in your local environment. Optional live extraction and production deployment are outside the baseline tests. No license is implied for third-party datasets.
+
+## Optional autonomous intake
+
+Process new supplier messages without a prompt and surface evidence-backed review items. See [autonomous intake](docs/autonomous-intake.md).
