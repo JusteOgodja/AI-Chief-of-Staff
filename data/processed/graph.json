@@ -195,347 +195,416 @@
     {
       "source": "alice@company.com",
       "target": "topic_-516031723637935148",
-      "weight": 1
+      "weight": 1,
+      "edge_type": "mentions_topic"
     },
     {
       "source": "alice@company.com",
       "target": "topic_-6218811651782698230",
-      "weight": 1
+      "weight": 1,
+      "edge_type": "mentions_topic"
     },
     {
       "source": "alice@company.com",
       "target": "topic_-2746317855655509299",
-      "weight": 1
+      "weight": 1,
+      "edge_type": "mentions_topic"
     },
     {
       "source": "alice@company.com",
       "target": "decision_786941348913285577",
-      "weight": 1
+      "weight": 1,
+      "edge_type": "decided_on"
     },
     {
       "source": "alice@company.com",
       "target": "decision_-887818465196810446",
-      "weight": 1
+      "weight": 1,
+      "edge_type": "decided_on"
     },
     {
       "source": "alice@company.com",
       "target": "decision_2721225039349369298",
-      "weight": 1
+      "weight": 1,
+      "edge_type": "decided_on"
     },
     {
       "source": "alice@company.com",
       "target": "topic_-908429315930799793",
-      "weight": 1
+      "weight": 1,
+      "edge_type": "mentions_topic"
     },
     {
       "source": "alice@company.com",
       "target": "topic_-3440075265110667846",
-      "weight": 1
+      "weight": 1,
+      "edge_type": "mentions_topic"
     },
     {
       "source": "alice@company.com",
       "target": "decision_-6513875120565182802",
-      "weight": 1
+      "weight": 1,
+      "edge_type": "decided_on"
     },
     {
       "source": "alice@company.com",
       "target": "decision_4462945554127216535",
-      "weight": 1
+      "weight": 1,
+      "edge_type": "decided_on"
     },
     {
       "source": "alice@company.com",
       "target": "bob@company.com",
-      "weight": 1
+      "weight": 1,
+      "edge_type": "communicates_with"
     },
     {
       "source": "alice@company.com",
       "target": "all@company.com",
-      "weight": 1
+      "weight": 1,
+      "edge_type": "communicates_with"
     },
     {
       "source": "topic_-516031723637935148",
       "target": "bob@company.com",
-      "weight": 1
+      "weight": 1,
+      "edge_type": "mentions_topic"
     },
     {
       "source": "topic_-516031723637935148",
       "target": "all@company.com",
-      "weight": 1
+      "weight": 1,
+      "edge_type": "mentions_topic"
     },
     {
       "source": "topic_-6218811651782698230",
       "target": "bob@company.com",
-      "weight": 1
+      "weight": 1,
+      "edge_type": "mentions_topic"
     },
     {
       "source": "topic_-2746317855655509299",
       "target": "bob@company.com",
-      "weight": 1
+      "weight": 1,
+      "edge_type": "mentions_topic"
     },
     {
       "source": "decision_786941348913285577",
       "target": "bob@company.com",
-      "weight": 1
+      "weight": 1,
+      "edge_type": "decided_on"
     },
     {
       "source": "decision_-887818465196810446",
       "target": "bob@company.com",
-      "weight": 1
+      "weight": 1,
+      "edge_type": "decided_on"
     },
     {
       "source": "decision_2721225039349369298",
       "target": "bob@company.com",
-      "weight": 1
+      "weight": 1,
+      "edge_type": "decided_on"
     },
     {
       "source": "carol@company.com",
       "target": "topic_7546763782694217318",
-      "weight": 1
+      "weight": 1,
+      "edge_type": "mentions_topic"
     },
     {
       "source": "carol@company.com",
       "target": "topic_-8824219431467213367",
-      "weight": 1
+      "weight": 1,
+      "edge_type": "mentions_topic"
     },
     {
       "source": "carol@company.com",
       "target": "topic_438704854268636433",
-      "weight": 1
+      "weight": 1,
+      "edge_type": "mentions_topic"
     },
     {
       "source": "carol@company.com",
       "target": "decision_-1004397546660679758",
-      "weight": 1
+      "weight": 1,
+      "edge_type": "decided_on"
     },
     {
       "source": "carol@company.com",
       "target": "decision_8854617958774088749",
-      "weight": 1
+      "weight": 1,
+      "edge_type": "decided_on"
     },
     {
       "source": "carol@company.com",
       "target": "team@company.com",
-      "weight": 1
+      "weight": 1,
+      "edge_type": "communicates_with"
     },
     {
       "source": "topic_7546763782694217318",
       "target": "team@company.com",
-      "weight": 1
+      "weight": 1,
+      "edge_type": "mentions_topic"
     },
     {
       "source": "topic_-8824219431467213367",
       "target": "team@company.com",
-      "weight": 1
+      "weight": 1,
+      "edge_type": "mentions_topic"
     },
     {
       "source": "topic_438704854268636433",
       "target": "team@company.com",
-      "weight": 1
+      "weight": 1,
+      "edge_type": "mentions_topic"
     },
     {
       "source": "decision_-1004397546660679758",
       "target": "team@company.com",
-      "weight": 1
+      "weight": 1,
+      "edge_type": "decided_on"
     },
     {
       "source": "decision_8854617958774088749",
       "target": "team@company.com",
-      "weight": 1
+      "weight": 1,
+      "edge_type": "decided_on"
     },
     {
       "source": "david@company.com",
       "target": "topic_7452749421069455370",
-      "weight": 1
+      "weight": 1,
+      "edge_type": "mentions_topic"
     },
     {
       "source": "david@company.com",
       "target": "topic_-4809559657826155132",
-      "weight": 1
+      "weight": 1,
+      "edge_type": "mentions_topic"
     },
     {
       "source": "david@company.com",
       "target": "topic_2802379976045531662",
-      "weight": 1
+      "weight": 1,
+      "edge_type": "mentions_topic"
     },
     {
       "source": "david@company.com",
       "target": "decision_6995567584865475558",
-      "weight": 1
+      "weight": 1,
+      "edge_type": "decided_on"
     },
     {
       "source": "david@company.com",
       "target": "decision_4841820292717391735",
-      "weight": 1
+      "weight": 1,
+      "edge_type": "decided_on"
     },
     {
       "source": "david@company.com",
       "target": "alice@company.com",
-      "weight": 1
+      "weight": 1,
+      "edge_type": "communicates_with"
     },
     {
       "source": "topic_7452749421069455370",
       "target": "alice@company.com",
-      "weight": 1
+      "weight": 1,
+      "edge_type": "mentions_topic"
     },
     {
       "source": "topic_-4809559657826155132",
       "target": "alice@company.com",
-      "weight": 1
+      "weight": 1,
+      "edge_type": "mentions_topic"
     },
     {
       "source": "topic_2802379976045531662",
       "target": "alice@company.com",
-      "weight": 1
+      "weight": 1,
+      "edge_type": "mentions_topic"
     },
     {
       "source": "decision_6995567584865475558",
       "target": "alice@company.com",
-      "weight": 1
+      "weight": 1,
+      "edge_type": "decided_on"
     },
     {
       "source": "decision_4841820292717391735",
       "target": "alice@company.com",
-      "weight": 1
+      "weight": 1,
+      "edge_type": "decided_on"
     },
     {
       "source": "eve@company.com",
       "target": "topic_8515998108102253101",
-      "weight": 1
+      "weight": 1,
+      "edge_type": "mentions_topic"
     },
     {
       "source": "eve@company.com",
       "target": "topic_411017376005187419",
-      "weight": 1
+      "weight": 1,
+      "edge_type": "mentions_topic"
     },
     {
       "source": "eve@company.com",
       "target": "topic_1089144221189958107",
-      "weight": 1
+      "weight": 1,
+      "edge_type": "mentions_topic"
     },
     {
       "source": "eve@company.com",
       "target": "decision_8117809474196171458",
-      "weight": 1
+      "weight": 1,
+      "edge_type": "decided_on"
     },
     {
       "source": "eve@company.com",
       "target": "decision_-8949587686765691152",
-      "weight": 1
+      "weight": 1,
+      "edge_type": "decided_on"
     },
     {
       "source": "eve@company.com",
       "target": "bob@company.com",
-      "weight": 1
+      "weight": 1,
+      "edge_type": "communicates_with"
     },
     {
       "source": "topic_8515998108102253101",
       "target": "bob@company.com",
-      "weight": 1
+      "weight": 1,
+      "edge_type": "mentions_topic"
     },
     {
       "source": "topic_411017376005187419",
       "target": "bob@company.com",
-      "weight": 1
+      "weight": 1,
+      "edge_type": "mentions_topic"
     },
     {
       "source": "topic_1089144221189958107",
       "target": "bob@company.com",
-      "weight": 1
+      "weight": 1,
+      "edge_type": "mentions_topic"
     },
     {
       "source": "decision_8117809474196171458",
       "target": "bob@company.com",
-      "weight": 1
+      "weight": 1,
+      "edge_type": "decided_on"
     },
     {
       "source": "decision_-8949587686765691152",
       "target": "bob@company.com",
-      "weight": 1
+      "weight": 1,
+      "edge_type": "decided_on"
     },
     {
       "source": "frank@company.com",
       "target": "topic_-908429315930799793",
-      "weight": 1
+      "weight": 1,
+      "edge_type": "mentions_topic"
     },
     {
       "source": "frank@company.com",
       "target": "topic_-1855588570220650034",
-      "weight": 1
+      "weight": 1,
+      "edge_type": "mentions_topic"
     },
     {
       "source": "frank@company.com",
       "target": "topic_5223341768519130999",
-      "weight": 1
+      "weight": 1,
+      "edge_type": "mentions_topic"
     },
     {
       "source": "frank@company.com",
       "target": "topic_8316313930253234990",
-      "weight": 1
+      "weight": 1,
+      "edge_type": "mentions_topic"
     },
     {
       "source": "frank@company.com",
       "target": "decision_376434364743471364",
-      "weight": 1
+      "weight": 1,
+      "edge_type": "decided_on"
     },
     {
       "source": "frank@company.com",
       "target": "decision_8729427539997205857",
-      "weight": 1
+      "weight": 1,
+      "edge_type": "decided_on"
     },
     {
       "source": "frank@company.com",
       "target": "carol@company.com",
-      "weight": 1
+      "weight": 1,
+      "edge_type": "communicates_with"
     },
     {
       "source": "topic_-908429315930799793",
       "target": "carol@company.com",
-      "weight": 1
+      "weight": 1,
+      "edge_type": "mentions_topic"
     },
     {
       "source": "topic_-908429315930799793",
       "target": "all@company.com",
-      "weight": 1
+      "weight": 1,
+      "edge_type": "mentions_topic"
     },
     {
       "source": "topic_-1855588570220650034",
       "target": "carol@company.com",
-      "weight": 1
+      "weight": 1,
+      "edge_type": "mentions_topic"
     },
     {
       "source": "topic_5223341768519130999",
       "target": "carol@company.com",
-      "weight": 1
+      "weight": 1,
+      "edge_type": "mentions_topic"
     },
     {
       "source": "topic_8316313930253234990",
       "target": "carol@company.com",
-      "weight": 1
+      "weight": 1,
+      "edge_type": "mentions_topic"
     },
     {
       "source": "decision_376434364743471364",
       "target": "carol@company.com",
-      "weight": 1
+      "weight": 1,
+      "edge_type": "decided_on"
     },
     {
       "source": "decision_8729427539997205857",
       "target": "carol@company.com",
-      "weight": 1
+      "weight": 1,
+      "edge_type": "decided_on"
     },
     {
       "source": "topic_-3440075265110667846",
       "target": "all@company.com",
-      "weight": 1
+      "weight": 1,
+      "edge_type": "mentions_topic"
     },
     {
       "source": "decision_-6513875120565182802",
       "target": "all@company.com",
-      "weight": 1
+      "weight": 1,
+      "edge_type": "decided_on"
     },
     {
       "source": "decision_4462945554127216535",
       "target": "all@company.com",
-      "weight": 1
+      "weight": 1,
+      "edge_type": "decided_on"
     }
   ]
 }

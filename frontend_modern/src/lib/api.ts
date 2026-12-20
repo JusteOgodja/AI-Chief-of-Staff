@@ -3,22 +3,25 @@
  * Connects frontend to FastAPI backend
  */
 
-const API_BASE_URL = 'http://localhost:8000';
+const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL ?? '').replace(/\/$/, '');
 
 export interface QueryRequest {
   query: string;
-  context?: Record<string, any>;
+  context?: Record<string, unknown>;
 }
 
 export interface QueryResponse {
   answer: string;
   results?: Array<{
     content: string;
-    source: string;
-    confidence?: string;
+    source?: string;
+    confidence?: number;
+    type?: string;
+    timestamp?: string;
+    version?: number;
   }>;
   changes?: Array<{
-    type: string;
+    type: "decision" | "topic" | "fact";
     content: string;
     timestamp: string;
     source: string;
@@ -60,6 +63,18 @@ export interface NodesResponse {
   total_count: number;
 }
 
+export interface GraphEdgeInfo {
+  source: string;
+  target: string;
+  edge_type: string;
+  weight: number;
+}
+
+export interface EdgesResponse {
+  edges: GraphEdgeInfo[];
+  total_count: number;
+}
+
 export interface ChangesResponse {
   summary: {
     total_changes: number;
@@ -68,7 +83,7 @@ export interface ChangesResponse {
     new_facts: number;
   };
   changes: Array<{
-    type: string;
+    type: "decision" | "topic" | "fact";
     content: string;
     timestamp: string;
     source: string;
@@ -79,7 +94,8 @@ export interface ChangesResponse {
 export interface ConflictsResponse {
   conflicts_found: number;
   conflicts: Array<{
-    conflict_type: string;
+    type?: string;
+    conflict_type?: string;
     decision1?: string;
     decision2?: string;
     topic1?: string;
@@ -109,13 +125,11 @@ class ApiClient {
   private async request<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
     const url = `${this.baseUrl}${endpoint}`;
     
-    const config: RequestInit = {
-      headers: {
-        'Content-Type': 'application/json',
-        ...options.headers,
-      },
-      ...options,
-    };
+    const headers = new Headers(options.headers);
+    if (options.body != null && !headers.has('Content-Type')) {
+      headers.set('Content-Type', 'application/json');
+    }
+    const config: RequestInit = { ...options, headers };
 
     try {
       const response = await fetch(url, config);
@@ -157,6 +171,10 @@ class ApiClient {
     return this.request<NodesResponse>(endpoint);
   }
 
+  async getEdges(limit: number = 250): Promise<EdgesResponse> {
+    return this.request<EdgesResponse>(`/api/graph/edges?limit=${limit}`);
+  }
+
   // Get recent changes
   async getChanges(hours: number = 24): Promise<ChangesResponse> {
     return this.request<ChangesResponse>(`/api/changes?hours=${hours}`);
@@ -180,24 +198,12 @@ class ApiClient {
   }
 
   // Get API info
-  async getApiInfo(): Promise<any> {
-    return this.request('/');
+  async getApiInfo(): Promise<{ message: string; version: string }> {
+    return this.request('/api/info');
   }
 }
 
 // Create singleton instance
 export const apiClient = new ApiClient();
-
-// Export types for use in components
-export type {
-  QueryRequest,
-  QueryResponse,
-  GraphStats,
-  NodeInfo,
-  NodesResponse,
-  ChangesResponse,
-  ConflictsResponse,
-  OverloadResponse,
-};
 
 export default apiClient;

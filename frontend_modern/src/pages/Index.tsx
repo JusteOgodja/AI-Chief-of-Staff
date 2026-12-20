@@ -126,7 +126,7 @@ export default function Dashboard() {
           value={graphStats?.people_count || 0}
           icon={Users}
           variant="primary"
-          trend={{ value: 12, label: "this month" }}
+
           delay={0}
         />
         <MetricCard
@@ -134,7 +134,7 @@ export default function Dashboard() {
           value={graphStats?.topics_count || 0}
           icon={Lightbulb}
           variant="accent"
-          trend={{ value: 8, label: "this week" }}
+
           delay={0.05}
         />
         <MetricCard
@@ -142,7 +142,7 @@ export default function Dashboard() {
           value={graphStats?.decisions_count || 0}
           icon={GitBranch}
           variant="warning"
-          trend={{ value: -3, label: "vs last week" }}
+
           delay={0.1}
         />
         <MetricCard
@@ -150,7 +150,7 @@ export default function Dashboard() {
           value={graphStats?.total_nodes || 0}
           icon={Database}
           variant="primary"
-          trend={{ value: 15, label: "versioned entries" }}
+
           delay={0.15}
         />
       </div>
