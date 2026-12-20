@@ -272,7 +272,11 @@ def main():
             model = args.model or "qwen2.5-coder:3b"
             if "cloud" in model.casefold() or "/" in model:
                 parser.error("Select a locally installed model with remote features disabled")
-            extractor = OllamaExtractor(model, args.port, RELEASE_SYSTEM if args.profile == "release-vote" else SYSTEM)
+            if args.profile == "release-vote":
+                from agents.release_votes import ReleaseVoteExtractor
+                extractor = ReleaseVoteExtractor(OllamaExtractor(model, args.port, RELEASE_SYSTEM))
+            else:
+                extractor = OllamaExtractor(model, args.port)
     with closing(connect(args.db)) as conn:
         if args.command == "reviews":
             print(json.dumps(reviews(conn), indent=2))
