@@ -48,6 +48,8 @@ Try **Knowledge Graph** to see people and topics connected by live API data, or 
 .\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
 .\.venv\Scripts\python.exe -m pytest -q
 cd frontend_modern
+npm run typecheck
+npm run lint
 npm test
 npm run build
 ```
