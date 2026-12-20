@@ -81,8 +81,9 @@ the model deliberately disabled, 14 decisions were classified correctly
 automatically, 11 were held for review, and 4 still passed silently.
 No incorrect automatic status, false automatic alert or off-topic queue
 item was observed in that pass. All 14 automatic quotations matched the
-authored input literally; 7 overlapped the reference excerpt. Literal
-overlap is not a complete measure of whether a quote supports the status.
+authored input literally. Manual verification found 10 direct citations
+and 4 whose support was clear in the surrounding voting context. The automated
+reference-excerpt overlap was 7/14; it is not a semantic accuracy score.
 This pass evaluates the offline safety net, not the LLM accuracy on 41 messages.
 
 The raw mail and annotation excerpts remain local and excluded from Git.
