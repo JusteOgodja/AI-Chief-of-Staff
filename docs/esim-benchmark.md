@@ -56,3 +56,31 @@ reporting the complete benchmark's score or retention checkpoints.
 The evaluator reports semantic-value matching separately from exact quotation
 and conservative overlap with manually marked evidence; a non-overlapping
 alternative quote requires review before calling it incorrect.
+
+## Observed offline replay
+
+The full 26-file benchmark was run once with local `qwen2.5-coder:3b` and no
+remote model. The result is for this fixed synthetic sample, not a production
+accuracy estimate. No cases, labels, or model settings were tuned after the
+run began.
+
+| Diagnostic | Oracle (preauthored model output) | Local model |
+|---|---:|---:|
+| Supported fact matches | 34 / 34 expected | 20 / 34 expected |
+| Correct facts among emitted | 34 / 34 | 20 / 24 |
+| Literal citations for emitted facts | 34 / 34 | 24 / 24 |
+| Correct facts overlapping labeled evidence | 34 / 34 | 19 / 20 |
+| Correct change alerts | 11 / 11 expected | 3 / 11 expected |
+| Correct alerts among emitted | 11 / 11 | 3 / 7 |
+| Correct previous citation among correct alerts | 11 / 11 | 3 / 3 |
+| Retained-observation checkpoints | 13 / 13 | 7 / 13 |
+
+Both passes suppressed the byte-identical duplicate and did no work on replay.
+The local model returned one rejected extraction. The lifecycle cases are not
+included in supported metrics. A verbatim quote is **not** necessarily
+appropriate evidence: the model used a proposed allowance as current, causing
+a false increase and reversal, and later used quoted historical terms as if
+they were current. Some genuine updates were missed or were noticed only in a
+later reminder, which does not count as a correct transition at the original
+source. These findings make the local extraction configuration unsuitable
+for unsupervised catalogue updates.
