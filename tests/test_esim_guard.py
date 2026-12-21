@@ -91,3 +91,17 @@ def test_normalization_never_guesses_currency():
     assert screen("Our confirmed price is GBP 17.00. We do not apply the hypothetical 12 GBP.") == (
         ["Our confirmed price is GBP 17.00."], None
     )
+
+
+def test_envelope_headers_do_not_hide_current_body():
+    message = ("Subject: Permanent allowance\n"
+               "From: Synthetic Operations <ops@example.invalid>\n\n"
+               "The current allowance is 9 GB.\n\n"
+               "From: A previous conversation\nThe previous allowance was 7 GB.")
+    assert screen(message) == (["The current allowance is 9 GB."], None)
+
+
+def test_from_after_blank_line_is_not_treated_as_current_envelope():
+    message = ("Subject: Re: Existing offer\n\n"
+               "From: A previous conversation\nThe suggested allowance is 20 GB.")
+    assert screen(message) == ([], None)

@@ -92,9 +92,32 @@ def explicit_change_target(field: str, clause: str) -> str | None:
     return None
 
 
+ENVELOPE_HEADER = re.compile(r"^(from|to|cc|date|sent|subject):\s*(.*?)\s*$", re.I)
+
+
+def esim_authored_text(body: str) -> tuple[str, str]:
+    """Consume a genuine leading header block, not an in-body forwarded header."""
+    lines = body.splitlines(keepends=True)
+    fields = {}
+    i = 0
+    for line in lines:
+        m = ENVELOPE_HEADER.fullmatch(line.rstrip("\r\n"))
+        if not m:
+            break
+        name = m.group(1).lower()
+        if name in fields:
+            return authored_text(body)
+        fields[name] = m.group(2)
+        i += 1
+    if "subject" in fields and "from" in fields and i < len(lines) and not lines[i].strip():
+        # The first blank line terminates the envelope. Anything after it goes
+        # through the same strict authored-text censor as a body-only input.
+        return authored_text(f"Subject: {fields['subject']}\n\n" + "".join(lines[i + 1:]))
+    return authored_text(body)
+
 def screen(body: str) -> tuple[list[str], str | None]:
     """Identify trustworthy passages and keep a verbatim review anchor for risky text."""
-    subject, current = authored_text(body)
+    subject, current = esim_authored_text(body)
     subject = HEADER.sub("", subject)
     soft_context = bool(TENTATIVE.search(subject))
     approved, pending = [], []
