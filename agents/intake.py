@@ -187,15 +187,18 @@ def process_file(conn, path: Path, extractor, fields=FIELDS) -> str:
                 return record("duplicate")
             return record("invalid", "Message ID already exists with other content")
 
+        unresolved = None
         try:
             facts = parse_facts(extractor, message.body, fields)
         except ReviewNeeded as pending:
-            conn.execute("INSERT INTO messages VALUES (?, ?, ?)",
-                         (message.message_id, message.offer_id, message.body))
-            conn.execute("INSERT INTO pending_interpretations VALUES (?,?,?,?,?)",
-                         (message.message_id, message.offer_id, pending.reason,
-                          pending.proposed_status, pending.quote))
-            return record("pending_review", pending.reason)
+            unresolved = pending
+            # The eSIM guard may separately include a clearly confirmed clause.
+            # Revalidate those observations exactly as in the normal path.
+            try:
+                facts = (parse_facts(lambda _: pending.accepted_facts_json, message.body, fields)
+                         if pending.accepted_facts_json is not None else [])
+            except ValueError:
+                facts = []
         except Exception:
             # Keep provider errors out of the journal: they may contain the original text.
             return record("failed", "Model unavailable or invalid extraction; review before retrying")
@@ -215,6 +218,11 @@ def process_file(conn, path: Path, extractor, fields=FIELDS) -> str:
                 )
             conn.execute("INSERT INTO facts VALUES (?,?,?,?)",
                          (message.message_id, fact.field, fact.value, fact.quote))
+        if unresolved is not None:
+            conn.execute("INSERT INTO pending_interpretations VALUES (?,?,?,?,?)",
+                         (message.message_id, message.offer_id, unresolved.reason,
+                          unresolved.proposed_status, unresolved.quote))
+            return record("pending_review", unresolved.reason)
         return record("processed" if facts else "no_claims")
 
 
@@ -276,7 +284,8 @@ def main():
             if not args.send_to_openai:
                 parser.error("Use --send-to-openai only for an inbox approved for external processing")
             try:
-                extractor = OpenAIExtractor(args.model or "gpt-4o-mini")
+                from agents.esim_guard import EsimGuardedExtractor
+                extractor = EsimGuardedExtractor(OpenAIExtractor(args.model or "gpt-4o-mini"))
             except Exception:
                 parser.error("OpenAI configuration unavailable; set OPENAI_API_KEY in your environment")
         else:
@@ -289,7 +298,8 @@ def main():
                 from agents.release_votes import ReleaseVoteExtractor
                 extractor = ReleaseVoteExtractor(OllamaExtractor(model, args.port, RELEASE_SYSTEM))
             else:
-                extractor = OllamaExtractor(model, args.port)
+                from agents.esim_guard import EsimGuardedExtractor
+                extractor = EsimGuardedExtractor(OllamaExtractor(model, args.port))
     with closing(connect(args.db)) as conn:
         if args.command == "reviews":
             print(json.dumps(reviews(conn), indent=2))
