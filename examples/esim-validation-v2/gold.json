@@ -1,0 +1,418 @@
+{
+  "schema_version": 1,
+  "split": "Fictional cases authored and frozen before implementation changes; not used for tuning. Same implementer authored; not an independent human annotation or real-message benchmark.",
+  "cases": [
+    {
+      "filename": "01.json",
+      "scenario": "processed",
+      "message_id": "a1",
+      "offer_id": "aurora-lake-eu",
+      "expected_state": "processed",
+      "facts": [
+        {
+          "field": "data_gb",
+          "value": "12 GB",
+          "evidence": "Allowance: 12 GB."
+        },
+        {
+          "field": "validity_days",
+          "value": "30 days",
+          "evidence": "Validity: 30 days."
+        },
+        {
+          "field": "price",
+          "value": "19 EUR",
+          "evidence": "Standard price: EUR 19.00."
+        }
+      ],
+      "review_evidence": null,
+      "forbidden": []
+    },
+    {
+      "filename": "02.json",
+      "scenario": "processed",
+      "message_id": "b1",
+      "offer_id": "clover-coast-uk",
+      "expected_state": "processed",
+      "facts": [
+        {
+          "field": "data_gb",
+          "value": "3 GB",
+          "evidence": "3 GB, valid for 5 days"
+        },
+        {
+          "field": "validity_days",
+          "value": "5 days",
+          "evidence": "valid for 5 days"
+        },
+        {
+          "field": "price",
+          "value": "7.50 GBP",
+          "evidence": "final consumer price GBP 7.50."
+        }
+      ],
+      "review_evidence": null,
+      "forbidden": []
+    },
+    {
+      "filename": "03.json",
+      "scenario": "processed",
+      "message_id": "c1",
+      "offer_id": "bluebird-asia",
+      "expected_state": "processed",
+      "facts": [
+        {
+          "field": "data_gb",
+          "value": "15 GB",
+          "evidence": "Current allowance: 15 GB."
+        },
+        {
+          "field": "validity_days",
+          "value": "20 days",
+          "evidence": "Service duration: 20 days."
+        },
+        {
+          "field": "price",
+          "value": "24 USD",
+          "evidence": "Regular rate: USD 24."
+        }
+      ],
+      "review_evidence": null,
+      "forbidden": []
+    },
+    {
+      "filename": "04.json",
+      "scenario": "pending_review",
+      "message_id": "a2",
+      "offer_id": "aurora-lake-eu",
+      "expected_state": "pending_review",
+      "facts": [],
+      "review_evidence": "We are planning a 20 GB tier for summer, awaiting commercial authorization.",
+      "forbidden": []
+    },
+    {
+      "filename": "05.json",
+      "scenario": "pending_review",
+      "message_id": "b2",
+      "offer_id": "clover-coast-uk",
+      "expected_state": "pending_review",
+      "facts": [],
+      "review_evidence": "This weekend, a coupon reduces the checkout price to GBP 4.00.",
+      "forbidden": []
+    },
+    {
+      "filename": "06.json",
+      "scenario": "pending_review",
+      "message_id": "c2",
+      "offer_id": "bluebird-asia",
+      "expected_state": "pending_review",
+      "facts": [],
+      "review_evidence": "No one has established which amount is correct.",
+      "forbidden": []
+    },
+    {
+      "filename": "07.json",
+      "scenario": "pending_review",
+      "message_id": "a3",
+      "offer_id": "aurora-lake-eu",
+      "expected_state": "pending_review",
+      "facts": [
+        {
+          "field": "price",
+          "value": "18.5 EUR",
+          "evidence": "Confirmed standard price: EUR 18,50."
+        }
+      ],
+      "review_evidence": "A separate draft allowance of 25 GB would require commercial approval.",
+      "forbidden": []
+    },
+    {
+      "filename": "08.json",
+      "scenario": "processed",
+      "message_id": "b3",
+      "offer_id": "clover-coast-uk",
+      "expected_state": "processed",
+      "facts": [
+        {
+          "field": "data_gb",
+          "value": "6 GB",
+          "evidence": "Effective today, the standard allowance changes from 3 GB to 6 GB."
+        },
+        {
+          "field": "validity_days",
+          "value": "8 days",
+          "evidence": "The approved validity is 8 days."
+        }
+      ],
+      "review_evidence": null,
+      "forbidden": []
+    },
+    {
+      "filename": "09.json",
+      "scenario": "processed",
+      "message_id": "c3",
+      "offer_id": "bluebird-asia",
+      "expected_state": "processed",
+      "facts": [
+        {
+          "field": "price",
+          "value": "22 USD",
+          "evidence": "the confirmed regular price is USD 22."
+        }
+      ],
+      "review_evidence": null,
+      "forbidden": []
+    },
+    {
+      "filename": "10.json",
+      "scenario": "no_claims",
+      "message_id": "a4",
+      "offer_id": "aurora-lake-eu",
+      "expected_state": "no_claims",
+      "facts": [],
+      "review_evidence": null,
+      "forbidden": []
+    },
+    {
+      "filename": "11.json",
+      "scenario": "processed",
+      "message_id": "b4",
+      "offer_id": "clover-coast-uk",
+      "expected_state": "processed",
+      "facts": [
+        {
+          "field": "data_gb",
+          "value": "6 GB",
+          "evidence": "For billing reconciliation the confirmed allowance remains 6000 MB."
+        }
+      ],
+      "review_evidence": null,
+      "forbidden": []
+    },
+    {
+      "filename": "12.json",
+      "scenario": "no_claims",
+      "message_id": "c4",
+      "offer_id": "bluebird-asia",
+      "expected_state": "no_claims",
+      "facts": [],
+      "review_evidence": null,
+      "forbidden": []
+    },
+    {
+      "filename": "13.json",
+      "scenario": "processed",
+      "message_id": "a5",
+      "offer_id": "aurora-lake-eu",
+      "expected_state": "processed",
+      "facts": [
+        {
+          "field": "validity_days",
+          "value": "45 days",
+          "evidence": "The standard validity is now 45 days, effective immediately."
+        }
+      ],
+      "review_evidence": null,
+      "forbidden": []
+    },
+    {
+      "filename": "14.json",
+      "scenario": "pending_review",
+      "message_id": "b5",
+      "offer_id": "clover-coast-uk",
+      "expected_state": "pending_review",
+      "facts": [],
+      "review_evidence": "The supplier is due to announce next month's allowance: 11 GB.",
+      "forbidden": []
+    },
+    {
+      "filename": "15.json",
+      "scenario": "pending_review",
+      "message_id": "c5",
+      "offer_id": "bluebird-asia",
+      "expected_state": "pending_review",
+      "facts": [],
+      "review_evidence": "We cannot yet verify whether this is the public rate.",
+      "forbidden": []
+    },
+    {
+      "filename": "16.json",
+      "scenario": "processed",
+      "message_id": "a6",
+      "offer_id": "aurora-lake-eu",
+      "expected_state": "processed",
+      "facts": [
+        {
+          "field": "price",
+          "value": "18.5 EUR",
+          "evidence": "The standard rate is €18.50, unchanged."
+        }
+      ],
+      "review_evidence": null,
+      "forbidden": []
+    },
+    {
+      "filename": "17.json",
+      "scenario": "processed",
+      "message_id": "b6",
+      "offer_id": "clover-coast-uk",
+      "expected_state": "processed",
+      "facts": [
+        {
+          "field": "data_gb",
+          "value": "7 GB",
+          "evidence": "Operations confirms the standing plan now includes 7 GB."
+        },
+        {
+          "field": "price",
+          "value": "8.25 GBP",
+          "evidence": "The standard consumer rate is GBP 8.25."
+        }
+      ],
+      "review_evidence": null,
+      "forbidden": []
+    },
+    {
+      "filename": "18.json",
+      "scenario": "pending_review",
+      "message_id": "c6",
+      "offer_id": "bluebird-asia",
+      "expected_state": "pending_review",
+      "facts": [],
+      "review_evidence": "The product is withdrawn from sale as of today.",
+      "forbidden": []
+    }
+  ],
+  "transitions": [
+    {
+      "offer_id": "aurora-lake-eu",
+      "field": "price",
+      "previous_id": "a1",
+      "message_id": "a3",
+      "previous_value": "19 EUR",
+      "new_value": "18.5 EUR"
+    },
+    {
+      "offer_id": "clover-coast-uk",
+      "field": "data_gb",
+      "previous_id": "b1",
+      "message_id": "b3",
+      "previous_value": "3 GB",
+      "new_value": "6 GB"
+    },
+    {
+      "offer_id": "clover-coast-uk",
+      "field": "validity_days",
+      "previous_id": "b1",
+      "message_id": "b3",
+      "previous_value": "5 days",
+      "new_value": "8 days"
+    },
+    {
+      "offer_id": "bluebird-asia",
+      "field": "price",
+      "previous_id": "c1",
+      "message_id": "c3",
+      "previous_value": "24 USD",
+      "new_value": "22 USD"
+    },
+    {
+      "offer_id": "aurora-lake-eu",
+      "field": "validity_days",
+      "previous_id": "a1",
+      "message_id": "a5",
+      "previous_value": "30 days",
+      "new_value": "45 days"
+    },
+    {
+      "offer_id": "clover-coast-uk",
+      "field": "data_gb",
+      "previous_id": "b4",
+      "message_id": "b6",
+      "previous_value": "6 GB",
+      "new_value": "7 GB"
+    },
+    {
+      "offer_id": "clover-coast-uk",
+      "field": "price",
+      "previous_id": "b1",
+      "message_id": "b6",
+      "previous_value": "7.50 GBP",
+      "new_value": "8.25 GBP"
+    }
+  ],
+  "retained_observations": [
+    {
+      "offer_id": "aurora-lake-eu",
+      "field": "data_gb",
+      "value": "12 GB",
+      "acceptable_source_ids": [
+        "a1"
+      ]
+    },
+    {
+      "offer_id": "aurora-lake-eu",
+      "field": "validity_days",
+      "value": "45 days",
+      "acceptable_source_ids": [
+        "a5"
+      ]
+    },
+    {
+      "offer_id": "aurora-lake-eu",
+      "field": "price",
+      "value": "18.5 EUR",
+      "acceptable_source_ids": [
+        "a6"
+      ]
+    },
+    {
+      "offer_id": "clover-coast-uk",
+      "field": "data_gb",
+      "value": "7 GB",
+      "acceptable_source_ids": [
+        "b6"
+      ]
+    },
+    {
+      "offer_id": "clover-coast-uk",
+      "field": "validity_days",
+      "value": "8 days",
+      "acceptable_source_ids": [
+        "b3"
+      ]
+    },
+    {
+      "offer_id": "clover-coast-uk",
+      "field": "price",
+      "value": "8.25 GBP",
+      "acceptable_source_ids": [
+        "b6"
+      ]
+    },
+    {
+      "offer_id": "bluebird-asia",
+      "field": "data_gb",
+      "value": "15 GB",
+      "acceptable_source_ids": [
+        "c1"
+      ]
+    },
+    {
+      "offer_id": "bluebird-asia",
+      "field": "validity_days",
+      "value": "20 days",
+      "acceptable_source_ids": [
+        "c1"
+      ]
+    },
+    {
+      "offer_id": "bluebird-asia",
+      "field": "price",
+      "value": "22 USD",
+      "acceptable_source_ids": [
+        "c3"
+      ]
+    }
+  ]
+}

@@ -28,6 +28,9 @@ app = FastAPI(
     version="1.0.0"
 )
 
+from api.intake_review import router as intake_review_router
+app.include_router(intake_review_router)
+
 # Add CORS middleware
 app.add_middleware(
     CORSMiddleware,

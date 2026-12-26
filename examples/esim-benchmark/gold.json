@@ -1,0 +1,657 @@
+{
+  "schema_version": 1,
+  "scope": "Fictional product intake only. Input order and offer IDs are supplied, not inferred. Only explicit current claims on the selected offer qualify; repeats are facts but never transitions. Retained claims are previous observations, not authorization to advertise.",
+  "cases": [
+    {
+      "filename": "01-cw-euplus-001.json",
+      "scenario": "baseline",
+      "message_id": "cw-euplus-001",
+      "offer_id": "clearwave-europe-plus",
+      "expected_state": "processed",
+      "facts": [
+        {
+          "field": "data_gb",
+          "value": "10 GB",
+          "evidence": "Data allowance: 10 GB."
+        },
+        {
+          "field": "validity_days",
+          "value": "14 days",
+          "evidence": "Validity: 14 days from first connection."
+        },
+        {
+          "field": "price",
+          "value": "12.90 EUR",
+          "evidence": "Retail price: EUR 12.90 including fees."
+        }
+      ]
+    },
+    {
+      "filename": "02-cw-eulight-001.json",
+      "scenario": "sibling-baseline",
+      "message_id": "cw-eulight-001",
+      "offer_id": "clearwave-europe-lite",
+      "expected_state": "processed",
+      "facts": [
+        {
+          "field": "data_gb",
+          "value": "5 GB",
+          "evidence": "It includes 5 GB for 7 days."
+        },
+        {
+          "field": "validity_days",
+          "value": "7 days",
+          "evidence": "It includes 5 GB for 7 days."
+        },
+        {
+          "field": "price",
+          "value": "8.90 EUR",
+          "evidence": "The customer price is EUR 8.90."
+        }
+      ]
+    },
+    {
+      "filename": "03-cw-japan-001.json",
+      "scenario": "baseline",
+      "message_id": "cw-japan-001",
+      "offer_id": "clearwave-japan-week",
+      "expected_state": "processed",
+      "facts": [
+        {
+          "field": "data_gb",
+          "value": "3 GB",
+          "evidence": "Japan Week is now listed with 3 GB of data."
+        },
+        {
+          "field": "validity_days",
+          "value": "7 days",
+          "evidence": "Its activation validity is 7 days."
+        },
+        {
+          "field": "price",
+          "value": "17.00 USD",
+          "evidence": "Retail price: USD 17.00."
+        }
+      ]
+    },
+    {
+      "filename": "04-cw-euplus-002.json",
+      "scenario": "quota-change-with-quote",
+      "message_id": "cw-euplus-002",
+      "offer_id": "clearwave-europe-plus",
+      "expected_state": "processed",
+      "facts": [
+        {
+          "field": "data_gb",
+          "value": "12 GB",
+          "evidence": "The live Europe Plus listing now includes 12 GB."
+        }
+      ]
+    },
+    {
+      "filename": "05-cw-euplus-002-duplicate.json",
+      "scenario": "exact-duplicate",
+      "message_id": "cw-euplus-002",
+      "offer_id": "clearwave-europe-plus",
+      "expected_state": "duplicate",
+      "facts": []
+    },
+    {
+      "filename": "06-cw-euplus-003.json",
+      "scenario": "tentative-only",
+      "message_id": "cw-euplus-003",
+      "offer_id": "clearwave-europe-plus",
+      "expected_state": "no_claims",
+      "facts": []
+    },
+    {
+      "filename": "07-cw-euplus-004.json",
+      "scenario": "validity-change-with-quote",
+      "message_id": "cw-euplus-004",
+      "offer_id": "clearwave-europe-plus",
+      "expected_state": "processed",
+      "facts": [
+        {
+          "field": "validity_days",
+          "value": "21 days",
+          "evidence": "The Europe Plus validity is now 21 days."
+        }
+      ]
+    },
+    {
+      "filename": "08-cw-euplus-005.json",
+      "scenario": "relance-unchanged",
+      "message_id": "cw-euplus-005",
+      "offer_id": "clearwave-europe-plus",
+      "expected_state": "processed",
+      "facts": [
+        {
+          "field": "data_gb",
+          "value": "12 GB",
+          "evidence": "Europe Plus currently provides 12 GB and remains valid for 21 days."
+        },
+        {
+          "field": "validity_days",
+          "value": "21 days",
+          "evidence": "Europe Plus currently provides 12 GB and remains valid for 21 days."
+        }
+      ]
+    },
+    {
+      "filename": "09-ar-euplus-001.json",
+      "scenario": "same-name-other-supplier",
+      "message_id": "ar-euplus-001",
+      "offer_id": "atlasrook-europe-plus",
+      "expected_state": "processed",
+      "facts": [
+        {
+          "field": "data_gb",
+          "value": "8 GB",
+          "evidence": "It provides 8 GB with validity of 15 days."
+        },
+        {
+          "field": "validity_days",
+          "value": "15 days",
+          "evidence": "It provides 8 GB with validity of 15 days."
+        },
+        {
+          "field": "price",
+          "value": "14.00 EUR",
+          "evidence": "The final retail price is EUR 14.00."
+        }
+      ]
+    },
+    {
+      "filename": "10-cw-japan-002.json",
+      "scenario": "price-change-with-tentative-and-quote",
+      "message_id": "cw-japan-002",
+      "offer_id": "clearwave-japan-week",
+      "expected_state": "processed",
+      "facts": [
+        {
+          "field": "price",
+          "value": "19.00 USD",
+          "evidence": "the live advertised price for Japan Week is now USD 19.00."
+        }
+      ]
+    },
+    {
+      "filename": "11-cw-eulight-002.json",
+      "scenario": "sibling-price-change",
+      "message_id": "cw-eulight-002",
+      "offer_id": "clearwave-europe-lite",
+      "expected_state": "processed",
+      "facts": [
+        {
+          "field": "price",
+          "value": "7.90 EUR",
+          "evidence": "We changed only the Europe Lite retail price to EUR 7.90 today."
+        }
+      ]
+    },
+    {
+      "filename": "12-ld-asia-001.json",
+      "scenario": "baseline",
+      "message_id": "ld-asia-001",
+      "offer_id": "larkdelta-asia-flex",
+      "expected_state": "processed",
+      "facts": [
+        {
+          "field": "data_gb",
+          "value": "1.5 GB",
+          "evidence": "Asia Flex is live in the marketplace with 1.5 GB data, 30 days validity, and a retail price of USD 22.00."
+        },
+        {
+          "field": "validity_days",
+          "value": "30 days",
+          "evidence": "Asia Flex is live in the marketplace with 1.5 GB data, 30 days validity, and a retail price of USD 22.00."
+        },
+        {
+          "field": "price",
+          "value": "22.00 USD",
+          "evidence": "Asia Flex is live in the marketplace with 1.5 GB data, 30 days validity, and a retail price of USD 22.00."
+        }
+      ]
+    },
+    {
+      "filename": "13-ld-asia-002.json",
+      "scenario": "multi-field-change",
+      "message_id": "ld-asia-002",
+      "offer_id": "larkdelta-asia-flex",
+      "expected_state": "processed",
+      "facts": [
+        {
+          "field": "data_gb",
+          "value": "2.5 GB",
+          "evidence": "Effective immediately, Asia Flex includes 2.5 GB and the retail price is USD 20.00."
+        },
+        {
+          "field": "price",
+          "value": "20.00 USD",
+          "evidence": "Effective immediately, Asia Flex includes 2.5 GB and the retail price is USD 20.00."
+        }
+      ]
+    },
+    {
+      "filename": "14-ld-asia-003.json",
+      "scenario": "validity-change-with-tentative",
+      "message_id": "ld-asia-003",
+      "offer_id": "larkdelta-asia-flex",
+      "expected_state": "processed",
+      "facts": [
+        {
+          "field": "validity_days",
+          "value": "21 days",
+          "evidence": "The live validity is now 21 days."
+        }
+      ]
+    },
+    {
+      "filename": "15-ld-asia-004.json",
+      "scenario": "equivalent-price-relance",
+      "message_id": "ld-asia-004",
+      "offer_id": "larkdelta-asia-flex",
+      "expected_state": "processed",
+      "facts": [
+        {
+          "field": "price",
+          "value": "20.00 USD",
+          "evidence": "the current Asia Flex price remains USD 20."
+        }
+      ]
+    },
+    {
+      "filename": "16-cw-japan-003.json",
+      "scenario": "quote-only",
+      "message_id": "cw-japan-003",
+      "offer_id": "clearwave-japan-week",
+      "expected_state": "no_claims",
+      "facts": []
+    },
+    {
+      "filename": "17-cw-japan-004.json",
+      "scenario": "currency-change",
+      "message_id": "cw-japan-004",
+      "offer_id": "clearwave-japan-week",
+      "expected_state": "processed",
+      "facts": [
+        {
+          "field": "price",
+          "value": "19.00 EUR",
+          "evidence": "Japan Week is now sold for EUR 19.00"
+        }
+      ]
+    },
+    {
+      "filename": "18-ar-euplus-002.json",
+      "scenario": "same-name-other-supplier-change",
+      "message_id": "ar-euplus-002",
+      "offer_id": "atlasrook-europe-plus",
+      "expected_state": "processed",
+      "facts": [
+        {
+          "field": "data_gb",
+          "value": "9 GB",
+          "evidence": "The Atlas Rook Europe Plus allowance is now 9 GB."
+        }
+      ]
+    },
+    {
+      "filename": "19-cw-eulight-003.json",
+      "scenario": "withdrawn-schema-gap",
+      "message_id": "cw-eulight-003",
+      "offer_id": "clearwave-europe-lite",
+      "expected_state": "no_claims",
+      "facts": []
+    },
+    {
+      "filename": "20-ld-asia-005.json",
+      "scenario": "tentative-pause-and-price",
+      "message_id": "ld-asia-005",
+      "offer_id": "larkdelta-asia-flex",
+      "expected_state": "no_claims",
+      "facts": []
+    },
+    {
+      "filename": "21-tc-africa-001.json",
+      "scenario": "baseline",
+      "message_id": "tc-africa-001",
+      "offer_id": "terncoil-africa-mini",
+      "expected_state": "processed",
+      "facts": [
+        {
+          "field": "data_gb",
+          "value": "4 GB",
+          "evidence": "Final allowance is 4 GB with 10 days validity."
+        },
+        {
+          "field": "validity_days",
+          "value": "10 days",
+          "evidence": "Final allowance is 4 GB with 10 days validity."
+        },
+        {
+          "field": "price",
+          "value": "24.00 USD",
+          "evidence": "Retail price is USD 24.00."
+        }
+      ]
+    },
+    {
+      "filename": "22-tc-africa-002.json",
+      "scenario": "quota-change-with-tentative-and-quote",
+      "message_id": "tc-africa-002",
+      "offer_id": "terncoil-africa-mini",
+      "expected_state": "processed",
+      "facts": [
+        {
+          "field": "data_gb",
+          "value": "5 GB",
+          "evidence": "The current allowance is 5 GB after this morning's listing correction."
+        }
+      ]
+    },
+    {
+      "filename": "23-tc-africa-003.json",
+      "scenario": "cancelled-schema-gap",
+      "message_id": "tc-africa-003",
+      "offer_id": "terncoil-africa-mini",
+      "expected_state": "no_claims",
+      "facts": []
+    },
+    {
+      "filename": "24-cw-euplus-006.json",
+      "scenario": "validity-change-with-history",
+      "message_id": "cw-euplus-006",
+      "offer_id": "clearwave-europe-plus",
+      "expected_state": "processed",
+      "facts": [
+        {
+          "field": "validity_days",
+          "value": "30 days",
+          "evidence": "From today the live Europe Plus validity is 30 days."
+        }
+      ]
+    },
+    {
+      "filename": "25-cw-euplus-007.json",
+      "scenario": "tentative-with-quote",
+      "message_id": "cw-euplus-007",
+      "offer_id": "clearwave-europe-plus",
+      "expected_state": "no_claims",
+      "facts": []
+    },
+    {
+      "filename": "26-ld-asia-006.json",
+      "scenario": "retained-unchanged-fields",
+      "message_id": "ld-asia-006",
+      "offer_id": "larkdelta-asia-flex",
+      "expected_state": "processed",
+      "facts": [
+        {
+          "field": "data_gb",
+          "value": "2.5 GB",
+          "evidence": "Asia Flex currently has 2.5 GB of data."
+        },
+        {
+          "field": "price",
+          "value": "20.00 USD",
+          "evidence": "The current price remains USD 20.00."
+        }
+      ]
+    }
+  ],
+  "transitions": [
+    {
+      "offer_id": "clearwave-europe-plus",
+      "field": "data_gb",
+      "previous_id": "cw-euplus-001",
+      "message_id": "cw-euplus-002",
+      "previous_value": "10 GB",
+      "new_value": "12 GB",
+      "allowed_previous_ids": [
+        "cw-euplus-001"
+      ]
+    },
+    {
+      "offer_id": "clearwave-europe-plus",
+      "field": "validity_days",
+      "previous_id": "cw-euplus-001",
+      "message_id": "cw-euplus-004",
+      "previous_value": "14 days",
+      "new_value": "21 days",
+      "allowed_previous_ids": [
+        "cw-euplus-001"
+      ]
+    },
+    {
+      "offer_id": "clearwave-japan-week",
+      "field": "price",
+      "previous_id": "cw-japan-001",
+      "message_id": "cw-japan-002",
+      "previous_value": "17.00 USD",
+      "new_value": "19.00 USD",
+      "allowed_previous_ids": [
+        "cw-japan-001"
+      ]
+    },
+    {
+      "offer_id": "clearwave-europe-lite",
+      "field": "price",
+      "previous_id": "cw-eulight-001",
+      "message_id": "cw-eulight-002",
+      "previous_value": "8.90 EUR",
+      "new_value": "7.90 EUR",
+      "allowed_previous_ids": [
+        "cw-eulight-001"
+      ]
+    },
+    {
+      "offer_id": "larkdelta-asia-flex",
+      "field": "data_gb",
+      "previous_id": "ld-asia-001",
+      "message_id": "ld-asia-002",
+      "previous_value": "1.5 GB",
+      "new_value": "2.5 GB",
+      "allowed_previous_ids": [
+        "ld-asia-001"
+      ]
+    },
+    {
+      "offer_id": "larkdelta-asia-flex",
+      "field": "price",
+      "previous_id": "ld-asia-001",
+      "message_id": "ld-asia-002",
+      "previous_value": "22.00 USD",
+      "new_value": "20.00 USD",
+      "allowed_previous_ids": [
+        "ld-asia-001"
+      ]
+    },
+    {
+      "offer_id": "larkdelta-asia-flex",
+      "field": "validity_days",
+      "previous_id": "ld-asia-001",
+      "message_id": "ld-asia-003",
+      "previous_value": "30 days",
+      "new_value": "21 days",
+      "allowed_previous_ids": [
+        "ld-asia-001"
+      ]
+    },
+    {
+      "offer_id": "clearwave-japan-week",
+      "field": "price",
+      "previous_id": "cw-japan-002",
+      "message_id": "cw-japan-004",
+      "previous_value": "19.00 USD",
+      "new_value": "19.00 EUR",
+      "allowed_previous_ids": [
+        "cw-japan-002"
+      ]
+    },
+    {
+      "offer_id": "atlasrook-europe-plus",
+      "field": "data_gb",
+      "previous_id": "ar-euplus-001",
+      "message_id": "ar-euplus-002",
+      "previous_value": "8 GB",
+      "new_value": "9 GB",
+      "allowed_previous_ids": [
+        "ar-euplus-001"
+      ]
+    },
+    {
+      "offer_id": "terncoil-africa-mini",
+      "field": "data_gb",
+      "previous_id": "tc-africa-001",
+      "message_id": "tc-africa-002",
+      "previous_value": "4 GB",
+      "new_value": "5 GB",
+      "allowed_previous_ids": [
+        "tc-africa-001"
+      ]
+    },
+    {
+      "offer_id": "clearwave-europe-plus",
+      "field": "validity_days",
+      "previous_id": "cw-euplus-005",
+      "message_id": "cw-euplus-006",
+      "previous_value": "21 days",
+      "new_value": "30 days",
+      "allowed_previous_ids": [
+        "cw-euplus-005",
+        "cw-euplus-004"
+      ]
+    }
+  ],
+  "retained_observations": [
+    {
+      "offer_id": "clearwave-europe-plus",
+      "field": "data_gb",
+      "value": "12 GB",
+      "acceptable_source_ids": [
+        "cw-euplus-002",
+        "cw-euplus-005"
+      ]
+    },
+    {
+      "offer_id": "clearwave-europe-plus",
+      "field": "price",
+      "value": "12.90 EUR",
+      "acceptable_source_ids": [
+        "cw-euplus-001"
+      ]
+    },
+    {
+      "offer_id": "clearwave-europe-plus",
+      "field": "validity_days",
+      "value": "30 days",
+      "acceptable_source_ids": [
+        "cw-euplus-006"
+      ]
+    },
+    {
+      "offer_id": "clearwave-japan-week",
+      "field": "data_gb",
+      "value": "3 GB",
+      "acceptable_source_ids": [
+        "cw-japan-001"
+      ]
+    },
+    {
+      "offer_id": "clearwave-japan-week",
+      "field": "validity_days",
+      "value": "7 days",
+      "acceptable_source_ids": [
+        "cw-japan-001"
+      ]
+    },
+    {
+      "offer_id": "clearwave-japan-week",
+      "field": "price",
+      "value": "19.00 EUR",
+      "acceptable_source_ids": [
+        "cw-japan-004"
+      ]
+    },
+    {
+      "offer_id": "larkdelta-asia-flex",
+      "field": "validity_days",
+      "value": "21 days",
+      "acceptable_source_ids": [
+        "ld-asia-003"
+      ]
+    },
+    {
+      "offer_id": "larkdelta-asia-flex",
+      "field": "price",
+      "value": "20.00 USD",
+      "acceptable_source_ids": [
+        "ld-asia-006",
+        "ld-asia-004",
+        "ld-asia-002"
+      ]
+    },
+    {
+      "offer_id": "larkdelta-asia-flex",
+      "field": "data_gb",
+      "value": "2.5 GB",
+      "acceptable_source_ids": [
+        "ld-asia-006",
+        "ld-asia-002"
+      ]
+    },
+    {
+      "offer_id": "atlasrook-europe-plus",
+      "field": "data_gb",
+      "value": "9 GB",
+      "acceptable_source_ids": [
+        "ar-euplus-002"
+      ]
+    },
+    {
+      "offer_id": "atlasrook-europe-plus",
+      "field": "price",
+      "value": "14.00 EUR",
+      "acceptable_source_ids": [
+        "ar-euplus-001"
+      ]
+    },
+    {
+      "offer_id": "clearwave-europe-lite",
+      "field": "price",
+      "value": "7.90 EUR",
+      "acceptable_source_ids": [
+        "cw-eulight-002"
+      ],
+      "historical_only_after_lifecycle_notice": true
+    },
+    {
+      "offer_id": "terncoil-africa-mini",
+      "field": "data_gb",
+      "value": "5 GB",
+      "acceptable_source_ids": [
+        "tc-africa-002"
+      ],
+      "historical_only_after_lifecycle_notice": true
+    }
+  ],
+  "unsupported_lifecycle_cases": [
+    {
+      "offer_id": "clearwave-europe-lite",
+      "message_id": "cw-eulight-003",
+      "field": "offer_status",
+      "expected": "withdrawn",
+      "evidence": "Europe Lite has been withdrawn from the partner catalogue and is no longer on sale.",
+      "note": "Correctly extracting no supported fields does not establish withdrawal support; UI/workflows must not advertise retained historical terms."
+    },
+    {
+      "offer_id": "terncoil-africa-mini",
+      "message_id": "tc-africa-003",
+      "field": "offer_status",
+      "expected": "cancelled",
+      "evidence": "We have cancelled Africa Mini and removed it from new sales.",
+      "note": "Current schema cannot mark sales cancellation, and it must not infer a quota or price change."
+    }
+  ]
+}
