@@ -1,63 +1,123 @@
 # AI Chief of Staff
 
-An applied-AI prototype for exploring how decisions and information move through a team. A FastAPI backend exposes a directed communication graph, a record of extracted facts and decisions, and query routes for changes, stakeholders and possible conflicts. A React interface consumes those endpoints.
+A local organizational-intelligence prototype with two complementary workflows:
+a dashboard for exploring a communication graph and an optional bounded
+autonomous intake worker for processing approved message files without a
+per-message prompt. The worker records exact evidence, checks semantics and source
+chronology, and explicitly queues uncertainty or records failed jobs.
 
-The original dashboard remains a hackathon-era analytical prototype: its query router uses intent keywords and graph analysis. A separate, optional bounded autonomous intake worker polls a local folder, uses a model and evidence checks to record observations, and queues uncertainty for review. Neither component sends messages, updates external catalogs, or connects to live accounts. Conflict flags and stakeholder suggestions are prompts for human review, not definitive judgments.
+The application ships with **synthetic demonstration data**. It does not connect
+to a live mailbox or modify an external catalog. It is not a production-ready,
+authenticated decision-making service. The [guarded validation report](docs/esim-guarded-validation.md)
+states the measured precision, recall and limitations of the local model.
 
-## Run locally
+## Quick start
 
-Prerequisites: Git, Python 3.11 and Node.js 22 with npm. The included dataset is synthetic. The main application runs without an API key, Ollama or a real mailbox.
+Requirements: Git, Python 3.11, Node.js 22, npm. The ordinary dashboard requires
+neither an API key nor an AI model. All commands below are run from the repository
+root unless marked otherwise.
 
-**Backend** (PowerShell, from the repository root):
+**Windows PowerShell**
 
 ```powershell
 python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe scripts/start-backend.py
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+python scripts/start-backend.py
 ```
 
-On macOS/Linux, use `.venv/bin/python` instead. The API listens on `http://127.0.0.1:8000`; OpenAPI docs are at `/docs` on that server.
-
-**Frontend** (another terminal, from the repository root):
+**macOS/Linux**
 
 ```sh
-cd frontend_modern
-npm ci
+python3.11 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python scripts/start-backend.py
+```
+
+In a second terminal:
+
+```sh
+cd frontend
+npm ci --ignore-scripts
 npm run dev
 ```
 
-Open `http://localhost:8080`. The Vite development server forwards API calls to the local backend. For a separately hosted frontend, use a same-origin reverse proxy for `/api`, or set `VITE_API_BASE_URL` at build time and configure allowed origins at the backend.
+Open `http://localhost:8080`. The backend listens only on
+`http://127.0.0.1:8000`; the interactive API specification is at
+`http://127.0.0.1:8000/docs`. Vite forwards relative /api requests.
+The dashboard reads the packaged synthetic graph and truth snapshots by default.
+A failed or unavailable API request is not replaced with fictional results.
 
-Try **Knowledge Graph** to see people and topics connected by live API data, or enter **What changed today?** in the agent interface. The supplied sample is historical, so a recent-change query may correctly return no results. **What is the current truth?** accesses the stored baseline.
+Try **Knowledge Graph** to inspect the actual demo relationships, or ask
+**What changed today?** in the agent interface. The sample is historical: a
+recent-change query can correctly return no results.
+**What is the current truth?** reads the stored demo baseline.
+
+## Autonomous local intake
+
+Install Ollama separately only if you need local extraction. Use a locally
+installed model and disable Ollama cloud features (OLLAMA_NO_CLOUD=1). The
+benchmark model was qwen2.5-coder:3b. The folder worker can run a single pass or
+watch for newly arriving immutable JSON messages:
+
+```sh
+python -m backend.agents.intake --db runtime/processed/intake.sqlite3 run --inbox examples/esim-inbox
+python -m backend.agents.intake --db runtime/processed/intake.sqlite3 status
+python -m backend.agents.intake --db runtime/processed/intake.sqlite3 reviews
+```
+
+Add `--watch` to run continuously. Add `--require-verified-source` when a trusted
+adapter supplies actual source attestation and effective timestamps; the model
+does not authenticate messages. Do not connect a real inbox or share private
+records with the unauthenticated app. The optional hosted extractor requires
+`pip install -r requirements-openai.txt`, the user's own key and explicit
+approval of the input; it is not necessary for the local workflow.
+
+For the review queue and exact schema, see [autonomous intake](docs/autonomous-intake.md).
 
 ## Repository layout
 
-| Path | Purpose |
+| Path | Responsibility |
 | --- | --- |
-| `api/` | FastAPI routes and data contracts |
-| `agents/` | Query routing, memory, coordination, guarded autonomous intake and conflict analysis |
-| `graph/`, `truth/` | Graph and decision stores |
-| `ingestion/`, `extraction/` | Ingestion, synthetic-data generator and optional LLM enrichment |
-| `data/` | Small synthetic input and precomputed graph/truth snapshots |
-| `frontend_modern/` | React, TypeScript and Vite UI |
-| `scripts/`, `tests/` | Local startup and regression tests |
+| `backend/agents/` | Query routing, business logic, guarded intake orchestration and source/review decisions |
+| `backend/providers/` | Local/optional hosted model transport, separated from intake decisions |
+| `backend/storage/` | SQLite schema, connections and read-only review projections |
+| `backend/api/` | FastAPI routes and transport contracts |
+| `backend/config/` | Repository-relative paths and local API settings |
+| `backend/ingestion/`, `backend/extraction/`, `backend/graph/`, `backend/truth/` | Historical dashboard data pipeline and graph/truth domain |
+| `frontend/` | React, TypeScript, Vite, styles and UI tests |
+| `examples/` | Synthetic dashboard/source snapshots and small intake demonstration |
+| `benchmarks/` | Frozen fictional evaluation inputs and gold labels, not production data |
+| `scripts/`, `tests/` | Entry point, evaluation runners and Python regression tests |
+| `runtime/` | Ignored local data, databases and reports; created as needed |
+| `docs/`, `.github/` | Architecture, evaluation evidence, instructions and CI |
+
+See [architecture and data flow](docs/architecture.md) and
+[data provenance & migration](docs/data-and-migration.md).
 
 ## Verification
 
-```powershell
-.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
-.\.venv\Scripts\python.exe -m pytest -q
-cd frontend_modern
+```sh
+python -m pip install -r requirements-dev.txt
+python -m pip check
+python -m compileall -q backend scripts tests
+python -m pytest -q
+python -m scripts.evaluate_esim_review_holdout --check-fixture
+python -m scripts.evaluate_esim_review_holdout --fixture benchmarks/esim-validation-v2 --check-fixture
+python -m scripts.evaluate_esim_review_holdout --oracle
+cd frontend
 npm run typecheck
 npm run lint
 npm test
 npm run build
 ```
 
-To test HTTP directly: `curl http://127.0.0.1:8000/api/health`. The API tests exercise health, queries, conflict and overload outputs, validation, edge serialization and graph connections.
-
-Do not commit a real `.env`, Python environments, caches, or organizational messages. `.env.example` documents optional extraction configuration; keep real provider credentials only in your local environment. Optional live extraction and production deployment are outside the baseline tests. No repository-wide license is currently declared; no license is implied for third-party datasets.
-
-## Optional autonomous intake
-
-Process supplier messages from an approved local folder without a per-message prompt. The worker supports continuous polling, grounded observations, replay protection, temporal/source checks and a read-only review queue. The local model is optional for the dashboard but required for AI extraction. Run on synthetic or appropriately authorized public data only. See [autonomous intake](docs/autonomous-intake.md), [eSIM benchmark](docs/esim-benchmark.md), [guarded validation results](docs/esim-guarded-validation.md) and [Apache release-vote evaluation](docs/apache-mail-evaluation.md) for scope and measured limitations.
+The oracle uses gold-supplied model responses to verify ingestion/scoring
+plumbing; it is not AI performance. [Recorded actual local model results](docs/esim-guarded-validation.md)
+are distinct from software regression tests. Python 3.11 core/test dependencies are pinned through the verified
+constraints file (platform-specific wheels are selected on install); optional
+hosted-only extras resolve separately. The npm lockfile fixes frontend resolution.
+CI runs checks on Ubuntu. No repository-wide license is currently declared; no license is implied
+for third-party datasets. Never commit credentials, actual email records, or
+generated runtime databases.

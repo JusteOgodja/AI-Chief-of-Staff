@@ -8,16 +8,16 @@ The offer identifier is provided by the intake adapter, not guessed by the model
 
 ## Run with synthetic inputs
 
-Install the existing backend requirements. By default the worker calls a local Ollama server. Start it with the OLLAMA_NO_CLOUD environment variable set to 1 and the local qwen2.5-coder:3b model installed (or choose a local model with --model). For the optional hosted mode, add --provider openai --send-to-openai. Configure your own OPENAI_API_KEY as an
+Install the backend requirements from the repository root. By default the worker calls a local Ollama server. Start it with the OLLAMA_NO_CLOUD environment variable set to 1 and the local qwen2.5-coder:3b model installed (or choose a local model with --model). For the optional hosted mode, first install `requirements-openai.txt`, then add --provider openai --send-to-openai. Configure your own OPENAI_API_KEY as an
 environment variable; never commit it or paste it into the UI. The explicit
 --send-to-openai switch enables provider calls with the body of each input message.
 Keep only approved data in the inbox. Provider usage can incur charges. The default model
 can be overridden with --model.
 
 ```powershell
-python -m agents.intake run --inbox examples/esim-inbox
-python -m agents.intake reviews
-python -m agents.intake status
+python -m backend.agents.intake run --inbox examples/esim-inbox
+python -m backend.agents.intake reviews
+python -m backend.agents.intake status
 ```
 
 With the sample data the expected review is 10 GB versus 5 GB, with quotes and source IDs.
@@ -56,7 +56,7 @@ The route is disabled unless this variable is set. Keep the server bound to loca
 it is not an authenticated review service for real email or personal records.
 
 ```powershell
-$env:AI_CHIEF_PUBLIC_REVIEW_DB = (Resolve-Path 'data/processed/intake.sqlite3').Path
+$env:AI_CHIEF_PUBLIC_REVIEW_DB = (Resolve-Path 'runtime/processed/intake.sqlite3').Path
 python scripts/start-backend.py
 ```
 
@@ -68,7 +68,7 @@ quotes. Evidence overlap is a reproducible check, not a replacement for reviewin
 whether the citation supports the claim.
 
 ```powershell
-python -m scripts.evaluate_review_queue data/processed/apache-eval/expanded/manifest.json unseen-run
+python -m scripts.evaluate_review_queue runtime/processed/apache-eval/expanded/manifest.json unseen-run
 ```
 
 ## eSIM intake: provisional terms
@@ -102,9 +102,9 @@ authenticate a real email. A genuine adapter and source authority policy would
 be prerequisites for operational use.
 
 ```powershell
-python -m agents.intake --db data/processed/strict-intake.sqlite3 run --inbox <approved-inbox> --require-verified-source --watch
-python -m agents.intake --db data/processed/strict-intake.sqlite3 status
-python -m agents.intake --db data/processed/strict-intake.sqlite3 reviews
+python -m backend.agents.intake --db runtime/processed/strict-intake.sqlite3 run --inbox <approved-inbox> --require-verified-source --watch
+python -m backend.agents.intake --db runtime/processed/strict-intake.sqlite3 status
+python -m backend.agents.intake --db runtime/processed/strict-intake.sqlite3 reviews
 ```
 
 Explicitly unverified messages, missing required timestamps, future-effective
@@ -123,8 +123,8 @@ For regression and held-out evaluation:
 ```powershell
 python -m scripts.evaluate_esim_review_holdout --oracle
 python -m scripts.evaluate_esim_review_holdout --ollama qwen2.5-coder:3b
-python -m scripts.evaluate_esim_review_holdout --fixture examples/esim-validation-v2 --check-fixture
-python -m scripts.evaluate_esim_review_holdout --fixture examples/esim-validation-v2 --ollama qwen2.5-coder:3b
+python -m scripts.evaluate_esim_review_holdout --fixture benchmarks/esim-validation-v2 --check-fixture
+python -m scripts.evaluate_esim_review_holdout --fixture benchmarks/esim-validation-v2 --ollama qwen2.5-coder:3b
 ```
 
 Oracle mode checks the ingestion and scoring plumbing using gold-supplied model

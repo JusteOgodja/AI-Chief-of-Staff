@@ -2,9 +2,9 @@ import json
 
 import pytest
 
-from agents.intake import parse_facts
-from agents.release_votes import ReleaseVoteExtractor
-from agents.review_pending import ReviewNeeded
+from backend.agents.intake import parse_facts
+from backend.agents.release_votes import ReleaseVoteExtractor
+from backend.agents.review_pending import ReviewNeeded
 
 
 def never_called(_):

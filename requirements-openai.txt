@@ -1,0 +1,3 @@
+# Optional hosted extraction only; requires explicit approved inputs and own key.
+-r requirements.txt
+openai==3.74.1

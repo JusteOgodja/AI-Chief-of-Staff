@@ -5,8 +5,10 @@ import re
 from contextlib import closing
 from pathlib import Path
 
-from agents.intake import RELEASE_SYSTEM, OllamaExtractor, connect, scan
-from agents.release_votes import ReleaseVoteExtractor, authored_text
+from backend.providers.intake import RELEASE_SYSTEM, OllamaExtractor
+from backend.storage.intake import connect
+from backend.agents.intake import scan
+from backend.agents.release_votes import ReleaseVoteExtractor, authored_text
 
 
 def normal(text):

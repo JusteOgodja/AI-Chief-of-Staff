@@ -24,7 +24,7 @@ Run a new isolated database for each replay. Start Ollama in local-only mode
 email contents, and does not send mail or update any external system.
 
 ```powershell
-python -m scripts.evaluate_apache data/processed/apache-eval unique-run-id
+python -m scripts.evaluate_apache runtime/processed/apache-eval unique-run-id
 ```
 
 ## Pilot on 2026-12-20
@@ -63,7 +63,7 @@ reliability claim for arbitrary email input.
 Run the independent replay against the separate, locally downloaded inputs:
 
 ```powershell
-python -m scripts.evaluate_apache data/processed/apache-eval independent-run-id --holdout
+python -m scripts.evaluate_apache runtime/processed/apache-eval independent-run-id --holdout
 ```
 
 ## Review-queue verification
