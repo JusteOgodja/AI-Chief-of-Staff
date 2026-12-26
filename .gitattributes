@@ -1,0 +1,6 @@
+
+# Frozen benchmark fixtures must keep their original bytes across checkout platforms.
+examples/esim-review-holdout/**/*.json -text
+examples/esim-review-holdout/gold.json -text
+examples/esim-validation-v2/**/*.json -text
+examples/esim-validation-v2/gold.json -text
