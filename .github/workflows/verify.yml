@@ -23,14 +23,20 @@ jobs:
           cache-dependency-path: |
             requirements.txt
             requirements-dev.txt
+            constraints-py311.txt
       - run: python -m pip install -r requirements-dev.txt
+      - run: python -m pip check
+      - run: python -m compileall -q backend scripts tests
       - run: python -m pytest -q
+      - run: python -m scripts.evaluate_esim_review_holdout --check-fixture
+      - run: python -m scripts.evaluate_esim_review_holdout --fixture benchmarks/esim-validation-v2 --check-fixture
+      - run: python -m scripts.evaluate_esim_review_holdout --oracle
 
   frontend:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: frontend_modern
+        working-directory: frontend
     steps:
       - uses: actions/checkout@v6
         with:
@@ -39,8 +45,8 @@ jobs:
         with:
           node-version: '22'
           cache: npm
-          cache-dependency-path: frontend_modern/package-lock.json
-      - run: npm ci
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci --ignore-scripts
       - run: npm run typecheck
       - run: npm run lint
       - run: npm test

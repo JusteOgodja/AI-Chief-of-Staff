@@ -15,12 +15,15 @@ from decimal import Decimal
 from pathlib import Path
 from uuid import uuid4
 
-from agents.intake import FIELDS, OllamaExtractor, connect, process_file, reviews, scan
+from backend.agents.contracts import FIELDS
+from backend.providers.intake import OllamaExtractor
+from backend.storage.intake import connect, reviews
+from backend.agents.intake import process_file, scan
 
 
 ROOT = Path(__file__).resolve().parents[1]
-FIXTURE = ROOT / "examples" / "esim-benchmark"
-SNAPSHOTS = ROOT / "data" / "processed" / "esim-benchmark"
+FIXTURE = ROOT / "benchmarks" / "esim-benchmark"
+SNAPSHOTS = ROOT / "runtime" / "benchmarks" / "esim-benchmark"
 _NUMBER = r"[0-9]+(?:[.,][0-9]+)?"
 
 

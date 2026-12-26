@@ -12,14 +12,9 @@ __pycache__/
 .env.*
 !.env.example
 
-# Generated or private data stays local; only explicit synthetic fixtures are tracked
-data/raw/*
-data/processed/*
-!data/raw/.gitkeep
-!data/raw/emails.csv
-!data/processed/.gitkeep
-!data/processed/graph.json
-!data/processed/truth.json
+# Runtime data may contain private material; never commit generated outputs.
+/runtime/
+/data/
 
 # Frontend and editors
 node_modules/
@@ -31,4 +26,4 @@ Thumbs.db
 .idea/
 
 # npm is the sole supported package manager for this checkout
-/frontend_modern/bun.lockb
+/frontend/bun.lockb

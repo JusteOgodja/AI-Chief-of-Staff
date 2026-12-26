@@ -3,8 +3,9 @@ from contextlib import closing
 
 import pytest
 
-from agents.esim_guard import EsimGuardedExtractor, canonical, screen
-from agents.intake import connect, reviews, scan
+from backend.agents.esim_guard import EsimGuardedExtractor, canonical, screen
+from backend.storage.intake import connect, reviews
+from backend.agents.intake import scan
 
 
 def put(inbox, name, mid, text, offer="fictional-plan"):

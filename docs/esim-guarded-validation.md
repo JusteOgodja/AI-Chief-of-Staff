@@ -59,7 +59,7 @@ mutations) tests the plumbing only; it is **not** AI performance.
 
 Use the commands in [autonomous-intake.md](autonomous-intake.md). The actual
 benchmark creates a new local SQLite database and JSON report in
-`data/processed/<fixture>/<run>/`; these generated artifacts are ignored by
+`runtime/benchmarks/<fixture>/<run>/`; these generated artifacts are ignored by
 Git. Source fixtures and labels are committed. The v2 hashes are:
 
 - Gold: `72f404e3cc23efb183277282f4bf655d6e9f2b2d0f4aa6ad47a694a195114d6a`

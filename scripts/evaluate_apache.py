@@ -5,8 +5,10 @@ import re
 from contextlib import closing
 from pathlib import Path
 
-from agents.intake import RELEASE_SYSTEM, OllamaExtractor, connect, reviews, scan
-from agents.release_votes import ReleaseVoteExtractor
+from backend.providers.intake import RELEASE_SYSTEM, OllamaExtractor
+from backend.storage.intake import connect, reviews
+from backend.agents.intake import scan
+from backend.agents.release_votes import ReleaseVoteExtractor
 
 DEV = [
     ("superset", "superset-7.0.0rc1", "opened"),

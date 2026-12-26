@@ -1,7 +1,18 @@
+import pytest
 from fastapi.testclient import TestClient
 
-from api.main import app
-from graph.builder import graph_to_json, load_graph_from_json
+from backend.api.main import app
+from backend.api import main as api_main
+from backend.config.paths import DEMO_DIR
+from backend.graph.builder import graph_to_json, load_graph_from_json
+
+
+@pytest.fixture(autouse=True)
+def use_original_synthetic_demo(monkeypatch):
+    # Baseline counts are for the committed demo regardless of a developer's local runtime data.
+    monkeypatch.setenv('AI_CHIEF_GRAPH_PATH', str(DEMO_DIR / 'graph.json'))
+    monkeypatch.setenv('AI_CHIEF_TRUTH_PATH', str(DEMO_DIR / 'truth.json'))
+    monkeypatch.setattr(api_main, 'orchestrator', None)
 
 
 def test_health_and_graph_counts():

@@ -2,7 +2,7 @@
 
 A local replay of supplier emails for the three-field eSIM intake profile. All
 provider names, domains, plan names, terms, prices and correspondence in
-`examples/esim-benchmark` are fictional. No mailbox or external service is needed.
+`benchmarks/esim-benchmark` are fictional. No mailbox or external service is needed.
 The approved dimensions are price with currency, data allowance and validity.
 
 ## Contents
@@ -50,7 +50,7 @@ python -m scripts.evaluate_esim_benchmark --ollama qwen2.5-coder:3b --port 11434
 ```
 
 Both paths use a fresh isolated database, copied synthetic fixtures and a JSON
-report under the Git-ignored `data/processed/esim-benchmark/` directory.
+report under the Git-ignored `runtime/benchmarks/esim-benchmark/` directory.
 Optional `--limit N` is only for a prefix smoke test; it does not permit
 reporting the complete benchmark's score or retention checkpoints.
 The evaluator reports semantic-value matching separately from exact quotation

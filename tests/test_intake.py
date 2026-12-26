@@ -1,7 +1,8 @@
 import json
 import sqlite3
 
-from agents.intake import SCHEMA, reviews, scan
+from backend.storage.intake import SCHEMA, reviews
+from backend.agents.intake import scan
 
 
 def write(root, name, mid, body, offer="test-esim"):

@@ -10,13 +10,16 @@ from datetime import datetime, timezone
 from pathlib import Path
 from uuid import uuid4
 
-from agents.intake import FIELDS, Message, OllamaExtractor, connect, reviews, scan
+from backend.agents.contracts import FIELDS, Message
+from backend.providers.intake import OllamaExtractor
+from backend.storage.intake import connect, reviews
+from backend.agents.intake import scan
 from scripts.evaluate_esim_benchmark import canonical, norm, ratio, supports_reference
 
 
 ROOT = Path(__file__).resolve().parents[1]
-FIXTURE = ROOT / "examples" / "esim-review-holdout"
-OUTPUT = ROOT / "data" / "processed" / "esim-review-holdout"
+FIXTURE = ROOT / "benchmarks" / "esim-review-holdout"
+OUTPUT = ROOT / "runtime" / "benchmarks" / "esim-review-holdout"
 
 
 def read_json(path):
@@ -308,7 +311,7 @@ def main():
                               c["expected_state"] for c in gold["cases"]))}, indent=2))
         return
 
-    from agents.esim_guard import EsimGuardedExtractor
+    from backend.agents.esim_guard import EsimGuardedExtractor
 
     oracle = GoldOracle() if args.oracle else None
     provider = oracle if oracle is not None else OllamaExtractor(args.ollama, args.port)
@@ -316,7 +319,7 @@ def main():
     meter = MeteredProvider(provider)
     guarded = EsimGuardedExtractor(meter)
     stamp = datetime.now(timezone.utc).strftime("%Y%m%d-%H%M%S")
-    run = ROOT / "data" / "processed" / args.fixture.resolve().name / f"{stamp}-{uuid4().hex[:8]}"
+    run = ROOT / "runtime" / "benchmarks" / args.fixture.resolve().name / f"{stamp}-{uuid4().hex[:8]}"
     result = evaluate(gold, inbound, guarded, run, mode, file_digest, corpus_digest, meter, oracle, args.fixture)
     print("Report:", run / "report.json")
     print(json.dumps({k: result[k] for k in (

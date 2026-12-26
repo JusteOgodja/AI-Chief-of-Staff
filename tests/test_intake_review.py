@@ -4,9 +4,10 @@ from contextlib import closing
 import pytest
 from fastapi.testclient import TestClient
 
-from agents.intake import connect, reviews, scan
-from agents.release_votes import ReleaseVoteExtractor
-from api.main import app
+from backend.storage.intake import connect, reviews
+from backend.agents.intake import scan
+from backend.agents.release_votes import ReleaseVoteExtractor
+from backend.api.main import app
 
 ENV = "AI_CHIEF_PUBLIC_REVIEW_DB"
 
