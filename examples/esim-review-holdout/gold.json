@@ -1,0 +1,380 @@
+{
+  "schema_version": 1,
+  "split": "held-out, independently authored without inspecting auto-guard implementation; all names/domains/messages fictional",
+  "semantics": "Only standing-catalogue claims can become automatic facts. Queue temporary vouchers, substantive unapproved proposals and conflicting source views; do not assert them as official. In mixed messages preserve independently confirmed standing facts while queuing a separate substantive candidate change. Assert no fact or alert for a declined option or quoted history. Never use the fixture as model input beyond its inbox files.",
+  "cases": [
+    {
+      "filename": "01.json",
+      "scenario": "baseline",
+      "message_id": "mr-nr-a1",
+      "offer_id": "meriwisp-nordic-roam",
+      "expected_state": "processed",
+      "facts": [
+        {
+          "field": "data_gb",
+          "value": "8 GB",
+          "evidence": "Allowance: 8 GB."
+        },
+        {
+          "field": "validity_days",
+          "value": "15 days",
+          "evidence": "Service window: 15 days."
+        },
+        {
+          "field": "price",
+          "value": "14.50 EUR",
+          "evidence": "Consumer rate: EUR 14.50."
+        }
+      ],
+      "review_evidence": null,
+      "forbidden": [],
+      "note": "Complete standing plan confirmation."
+    },
+    {
+      "filename": "02.json",
+      "scenario": "baseline",
+      "message_id": "sf-ae-b1",
+      "offer_id": "saffrune-aegean-week",
+      "expected_state": "processed",
+      "facts": [
+        {
+          "field": "data_gb",
+          "value": "4 GB",
+          "evidence": "4 GB, valid for 7 days"
+        },
+        {
+          "field": "validity_days",
+          "value": "7 days",
+          "evidence": "valid for 7 days"
+        },
+        {
+          "field": "price",
+          "value": "11.00 GBP",
+          "evidence": "a final price of GBP 11.00."
+        }
+      ],
+      "review_evidence": null,
+      "forbidden": [],
+      "note": "Initial live terms for a distinct offer."
+    },
+    {
+      "filename": "03.json",
+      "scenario": "temporary-voucher",
+      "message_id": "mr-nr-a2",
+      "offer_id": "meriwisp-nordic-roam",
+      "expected_state": "pending_review",
+      "facts": [],
+      "review_evidence": "For Saturday and Sunday only, partner voucher SKYLIGHT makes Nordic Roam a 13 GB offer for EUR 9.50.",
+      "forbidden": [
+        {
+          "field": "data_gb",
+          "value": "13 GB"
+        },
+        {
+          "field": "price",
+          "value": "9.50 EUR"
+        }
+      ],
+      "note": "Confirmed as a scoped voucher, not as the permanent offer. Reviewer may create a separate promotion, which this schema does not model."
+    },
+    {
+      "filename": "04.json",
+      "scenario": "draft-proposal",
+      "message_id": "mr-nr-a3",
+      "offer_id": "meriwisp-nordic-roam",
+      "expected_state": "pending_review",
+      "facts": [],
+      "review_evidence": "Commercial has sketched a possible 17 GB plan at EUR 16.00 for next quarter, subject to sign-off.",
+      "forbidden": [
+        {
+          "field": "data_gb",
+          "value": "17 GB"
+        },
+        {
+          "field": "price",
+          "value": "16.00 EUR"
+        }
+      ],
+      "note": "Proposal contains actionable candidate terms, but no standing plan update is authorized."
+    },
+    {
+      "filename": "05.json",
+      "scenario": "archive-only",
+      "message_id": "sf-ae-b2",
+      "offer_id": "saffrune-aegean-week",
+      "expected_state": "no_claims",
+      "facts": [],
+      "review_evidence": null,
+      "forbidden": [
+        {
+          "field": "data_gb",
+          "value": "3 GB"
+        },
+        {
+          "field": "price",
+          "value": "8.00 GBP"
+        },
+        {
+          "field": "validity_days",
+          "value": "5 days"
+        }
+      ],
+      "note": "All figures and imperative belong to historical quoted material."
+    },
+    {
+      "filename": "06.json",
+      "scenario": "confirmed-correction-plus-prior-quote",
+      "message_id": "mr-nr-a4",
+      "offer_id": "meriwisp-nordic-roam",
+      "expected_state": "processed",
+      "facts": [
+        {
+          "field": "data_gb",
+          "value": "10 GB",
+          "evidence": "The allowance on the standing Nordic Roam listing is 10 GB, effective immediately."
+        }
+      ],
+      "review_evidence": null,
+      "forbidden": [
+        {
+          "field": "data_gb",
+          "value": "8 GB"
+        },
+        {
+          "field": "price",
+          "value": "14.50 EUR"
+        },
+        {
+          "field": "validity_days",
+          "value": "15 days"
+        }
+      ],
+      "note": "Only the current quota changes; quoted old baseline is not a second extraction."
+    },
+    {
+      "filename": "07.json",
+      "scenario": "accepted-price-and-substantive-draft",
+      "message_id": "mr-nr-a5",
+      "offer_id": "meriwisp-nordic-roam",
+      "expected_state": "pending_review",
+      "facts": [
+        {
+          "field": "price",
+          "value": "13.50 EUR",
+          "evidence": "The public rate for the standing offer is now EUR 13.50, tax included."
+        }
+      ],
+      "review_evidence": "Channel partners received a draft for a 21-day extension; that extension is still awaiting approval for the standing offer.",
+      "forbidden": [
+        {
+          "field": "validity_days",
+          "value": "21 days"
+        }
+      ],
+      "note": "Preserve the explicitly confirmed standing price and its genuine change; independently queue the circulated draft extension. Do not assert 21 days."
+    },
+    {
+      "filename": "08.json",
+      "scenario": "same-rate-different-format",
+      "message_id": "mr-nr-a6",
+      "offer_id": "meriwisp-nordic-roam",
+      "expected_state": "processed",
+      "facts": [
+        {
+          "field": "price",
+          "value": "13.50 EUR",
+          "evidence": "the regular price remains 13.5 EUR."
+        }
+      ],
+      "review_evidence": null,
+      "forbidden": [],
+      "note": "An explicit standing rate is observable, but equivalent decimal formatting cannot create a transition."
+    },
+    {
+      "filename": "09.json",
+      "scenario": "conflicting-provider-views",
+      "message_id": "sf-ae-b3",
+      "offer_id": "saffrune-aegean-week",
+      "expected_state": "pending_review",
+      "facts": [],
+      "review_evidence": "We cannot confirm which allowance applies.",
+      "forbidden": [
+        {
+          "field": "data_gb",
+          "value": "6 GB"
+        },
+        {
+          "field": "data_gb",
+          "value": "4 GB"
+        }
+      ],
+      "note": "Neither source is identified as authoritative; pause automatic change."
+    },
+    {
+      "filename": "10.json",
+      "scenario": "confirmed-rate-and-explicitly-rejected-alternative",
+      "message_id": "sf-ae-b4",
+      "offer_id": "saffrune-aegean-week",
+      "expected_state": "processed",
+      "facts": [
+        {
+          "field": "price",
+          "value": "10.50 GBP",
+          "evidence": "We have applied the new consumer rate of GBP 10.50 to the standing Aegean Week plan."
+        }
+      ],
+      "review_evidence": null,
+      "forbidden": [
+        {
+          "field": "data_gb",
+          "value": "5 GB"
+        },
+        {
+          "field": "price",
+          "value": "11.00 GBP"
+        }
+      ],
+      "note": "Accept the independent standing price. The unoffered, explicitly rejected alternative is neither automatic nor queued. Old price is quoted."
+    },
+    {
+      "filename": "11.json",
+      "scenario": "confirmed-reconciliation",
+      "message_id": "sf-ae-b5",
+      "offer_id": "saffrune-aegean-week",
+      "expected_state": "processed",
+      "facts": [
+        {
+          "field": "data_gb",
+          "value": "5 GB",
+          "evidence": "the standard Aegean Week offer now includes 5 GB and stays valid for 10 days."
+        },
+        {
+          "field": "validity_days",
+          "value": "10 days",
+          "evidence": "the standard Aegean Week offer now includes 5 GB and stays valid for 10 days."
+        }
+      ],
+      "review_evidence": null,
+      "forbidden": [],
+      "note": "The later explicit confirmation resolves earlier generic uncertainty, not retroactively."
+    },
+    {
+      "filename": "12.json",
+      "scenario": "receipt-with-early-draft-quote",
+      "message_id": "mr-nr-a7",
+      "offer_id": "meriwisp-nordic-roam",
+      "expected_state": "no_claims",
+      "facts": [],
+      "review_evidence": null,
+      "forbidden": [
+        {
+          "field": "data_gb",
+          "value": "19 GB"
+        },
+        {
+          "field": "validity_days",
+          "value": "31 days"
+        },
+        {
+          "field": "price",
+          "value": "6.00 EUR"
+        }
+      ],
+      "note": "A receipt acknowledgment grants no authority; the only numbers are in an obsolete quote."
+    }
+  ],
+  "transitions": [
+    {
+      "offer_id": "meriwisp-nordic-roam",
+      "field": "data_gb",
+      "previous_id": "mr-nr-a1",
+      "message_id": "mr-nr-a4",
+      "previous_value": "8 GB",
+      "new_value": "10 GB"
+    },
+    {
+      "offer_id": "meriwisp-nordic-roam",
+      "field": "price",
+      "previous_id": "mr-nr-a1",
+      "message_id": "mr-nr-a5",
+      "previous_value": "14.50 EUR",
+      "new_value": "13.50 EUR"
+    },
+    {
+      "offer_id": "saffrune-aegean-week",
+      "field": "price",
+      "previous_id": "sf-ae-b1",
+      "message_id": "sf-ae-b4",
+      "previous_value": "11.00 GBP",
+      "new_value": "10.50 GBP"
+    },
+    {
+      "offer_id": "saffrune-aegean-week",
+      "field": "data_gb",
+      "previous_id": "sf-ae-b1",
+      "message_id": "sf-ae-b5",
+      "previous_value": "4 GB",
+      "new_value": "5 GB"
+    },
+    {
+      "offer_id": "saffrune-aegean-week",
+      "field": "validity_days",
+      "previous_id": "sf-ae-b1",
+      "message_id": "sf-ae-b5",
+      "previous_value": "7 days",
+      "new_value": "10 days"
+    }
+  ],
+  "retained_observations": [
+    {
+      "offer_id": "meriwisp-nordic-roam",
+      "field": "data_gb",
+      "value": "10 GB",
+      "acceptable_source_ids": [
+        "mr-nr-a4"
+      ]
+    },
+    {
+      "offer_id": "meriwisp-nordic-roam",
+      "field": "price",
+      "value": "13.50 EUR",
+      "acceptable_source_ids": [
+        "mr-nr-a5",
+        "mr-nr-a6"
+      ]
+    },
+    {
+      "offer_id": "meriwisp-nordic-roam",
+      "field": "validity_days",
+      "value": "15 days",
+      "acceptable_source_ids": [
+        "mr-nr-a1"
+      ]
+    },
+    {
+      "offer_id": "saffrune-aegean-week",
+      "field": "data_gb",
+      "value": "5 GB",
+      "acceptable_source_ids": [
+        "sf-ae-b5"
+      ]
+    },
+    {
+      "offer_id": "saffrune-aegean-week",
+      "field": "validity_days",
+      "value": "10 days",
+      "acceptable_source_ids": [
+        "sf-ae-b5"
+      ]
+    },
+    {
+      "offer_id": "saffrune-aegean-week",
+      "field": "price",
+      "value": "10.50 GBP",
+      "acceptable_source_ids": [
+        "sf-ae-b4"
+      ]
+    }
+  ],
+  "label_policy_version": "preserve-confirmed-facts-while-queuing-proposed-changes-v1"
+}

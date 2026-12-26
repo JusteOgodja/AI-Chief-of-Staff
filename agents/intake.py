@@ -7,9 +7,10 @@ import sqlite3
 import sys
 import time
 from contextlib import closing
+from datetime import datetime, timezone
 from pathlib import Path
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, StrictBool
 
 from agents.review_pending import ReviewNeeded
 
@@ -22,6 +23,10 @@ class Message(BaseModel):
     message_id: str = Field(min_length=1, max_length=128)
     offer_id: str = Field(min_length=1, max_length=128)
     body: str = Field(min_length=1, max_length=8000)
+    # Optional attestation supplied by a trusted intake adapter, not extracted
+    # from the email's own From header. Never claim this authenticates mail.
+    source_verified: StrictBool | None = None
+    effective_at: AwareDatetime | None = None
 
 
 class Fact(BaseModel):
@@ -111,6 +116,11 @@ CREATE TABLE IF NOT EXISTS intake (
 CREATE TABLE IF NOT EXISTS messages (
     message_id TEXT PRIMARY KEY, offer_id TEXT NOT NULL, body TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS evidence_metadata (
+    message_id TEXT PRIMARY KEY,
+    source_verified INTEGER,
+    effective_at TEXT
+);
 CREATE TABLE IF NOT EXISTS facts (
     message_id TEXT NOT NULL, field TEXT NOT NULL, value TEXT NOT NULL, quote TEXT NOT NULL,
     PRIMARY KEY (message_id, field)
@@ -157,7 +167,21 @@ def parse_facts(extractor, body: str, fields=FIELDS) -> list[Fact]:
     return facts
 
 
-def process_file(conn, path: Path, extractor, fields=FIELDS) -> str:
+def _effective_iso(message: Message) -> str | None:
+    if message.effective_at is None:
+        return None
+    return message.effective_at.astimezone(timezone.utc).isoformat()
+
+
+def _review_anchor(body: str) -> str | None:
+    from agents.esim_guard import esim_authored_text
+    _, authored = esim_authored_text(body)
+    return next((line.strip() for line in authored.splitlines()
+                 if 3 <= len(line.strip()) <= 500), None)
+
+
+def process_file(conn, path: Path, extractor, fields=FIELDS, *,
+                 require_verified_source: bool = False) -> str:
     # One consumer at a time, with atomic state and no silent fallback to heuristics.
     conn.execute("BEGIN IMMEDIATE")
     with conn:
@@ -182,13 +206,27 @@ def process_file(conn, path: Path, extractor, fields=FIELDS) -> str:
 
         existing = conn.execute("SELECT offer_id, body FROM messages WHERE message_id=?",
                                 (message.message_id,)).fetchone()
+        effective_at = _effective_iso(message)
+        source_verified = (None if message.source_verified is None else int(message.source_verified))
         if existing:
-            if existing == (message.offer_id, message.body):
+            prior_meta = conn.execute("SELECT source_verified,effective_at FROM evidence_metadata WHERE message_id=?",
+                                      (message.message_id,)).fetchone() or (None, None)
+            if (existing == (message.offer_id, message.body)
+                    and prior_meta == (source_verified, effective_at)):
                 return record("duplicate")
-            return record("invalid", "Message ID already exists with other content")
+            return record("invalid", "Message ID already exists with other content or attestation")
 
         unresolved = None
         try:
+            if fields == FIELDS:
+                # Fail closed for an explicit negative attestation, incomplete
+                # verified source record, or any future-effective terms.
+                if source_verified == 0 or (require_verified_source and source_verified != 1):
+                    raise ReviewNeeded("Source not verified by intake adapter", quote=_review_anchor(message.body))
+                if (require_verified_source or source_verified == 1) and effective_at is None:
+                    raise ReviewNeeded("Effective timestamp missing", quote=_review_anchor(message.body))
+                if effective_at is not None and message.effective_at > datetime.now(timezone.utc):
+                    raise ReviewNeeded("Future-effective terms; verify when effective", quote=_review_anchor(message.body))
             facts = parse_facts(extractor, message.body, fields)
         except ReviewNeeded as pending:
             unresolved = pending
@@ -205,12 +243,36 @@ def process_file(conn, path: Path, extractor, fields=FIELDS) -> str:
 
         conn.execute("INSERT INTO messages VALUES (?, ?, ?)",
                      (message.message_id, message.offer_id, message.body))
+        conn.execute("INSERT INTO evidence_metadata VALUES (?, ?, ?)",
+                     (message.message_id, source_verified, effective_at))
+        accepted_count = 0
         for fact in facts:
             previous_facts = conn.execute(
-                "SELECT f.message_id, f.value FROM facts f JOIN messages m USING(message_id) "
+                "SELECT f.message_id, f.value, em.source_verified, em.effective_at "
+                "FROM facts f JOIN messages m USING(message_id) "
+                "LEFT JOIN evidence_metadata em USING(message_id) "
                 "WHERE m.offer_id=? AND f.field=? ORDER BY f.rowid DESC LIMIT 1",
                 (message.offer_id, fact.field),
             ).fetchone()
+            if previous_facts and fields == FIELDS:
+                previous_verified, previous_effective = previous_facts[2:]
+                reason = None
+                if previous_verified == 1 and source_verified != 1:
+                    reason = "An unverified observation cannot supersede an attested source"
+                elif require_verified_source and previous_verified != 1:
+                    reason = "Verified mode cannot infer precedence over a legacy undated observation"
+                elif previous_effective and not effective_at:
+                    reason = "An undated observation cannot supersede a dated observation"
+                elif previous_effective and effective_at:
+                    old_date = datetime.fromisoformat(previous_effective)
+                    new_date = datetime.fromisoformat(effective_at)
+                    if new_date < old_date:
+                        reason = "Older effective timestamp; preserved newer observation"
+                    elif new_date == old_date and previous_facts[1].casefold().strip() != fact.value.casefold().strip():
+                        reason = "Conflicting values at the same effective timestamp"
+                if reason:
+                    unresolved = unresolved or ReviewNeeded(reason, quote=fact.quote)
+                    continue
             if previous_facts and previous_facts[1].casefold().strip() != fact.value.casefold().strip():
                 conn.execute(
                     "INSERT INTO reviews (offer_id, field, previous_id, message_id) VALUES (?,?,?,?)",
@@ -218,20 +280,22 @@ def process_file(conn, path: Path, extractor, fields=FIELDS) -> str:
                 )
             conn.execute("INSERT INTO facts VALUES (?,?,?,?)",
                          (message.message_id, fact.field, fact.value, fact.quote))
+            accepted_count += 1
         if unresolved is not None:
             conn.execute("INSERT INTO pending_interpretations VALUES (?,?,?,?,?)",
                          (message.message_id, message.offer_id, unresolved.reason,
                           unresolved.proposed_status, unresolved.quote))
             return record("pending_review", unresolved.reason)
-        return record("processed" if facts else "no_claims")
+        return record("processed" if accepted_count else "no_claims")
 
 
-def scan(conn, inbox: Path, extractor, limit=20, fields=FIELDS) -> dict[str, int]:
+def scan(conn, inbox: Path, extractor, limit=20, fields=FIELDS, *,
+         require_verified_source: bool = False) -> dict[str, int]:
     counts: dict[str, int] = {}
     for path in sorted(inbox.glob("*.json")):
         if conn.execute("SELECT 1 FROM intake WHERE filename=?", (path.name,)).fetchone():
             continue
-        state = process_file(conn, path, extractor, fields)
+        state = process_file(conn, path, extractor, fields, require_verified_source=require_verified_source)
         counts[state] = counts.get(state, 0) + 1
         if sum(counts.values()) >= limit:
             break
@@ -270,12 +334,16 @@ def main():
     run.add_argument("--send-to-openai", action="store_true",
                      help="Confirm this dedicated inbox is approved for sending to OpenAI")
     run.add_argument("--model")
+    run.add_argument("--require-verified-source", action="store_true",
+                     help="Require trusted-adapter source attestation and effective timestamp for eSIM observations")
     run.add_argument("--watch", action="store_true")
     run.add_argument("--interval", type=int, default=30)
     commands.add_parser("reviews")
     commands.add_parser("status")
     args = parser.parse_args()
     if args.command == "run":
+        if args.require_verified_source and args.profile != "esim":
+            parser.error("Source attestation mode is only implemented for eSIM")
         if not args.inbox.is_dir() or args.interval < 10:
             parser.error("Use an existing dedicated inbox and an interval of at least 10 seconds")
         if args.provider == "openai":
@@ -310,7 +378,8 @@ def main():
             try:
                 while True:
                     counts = scan(conn, args.inbox, extractor,
-                                  fields=("release_vote",) if args.profile == "release-vote" else FIELDS)
+                                  fields=("release_vote",) if args.profile == "release-vote" else FIELDS,
+                                  require_verified_source=args.require_verified_source)
                     if counts or not args.watch:
                         print(json.dumps(counts), flush=True)
                     if not args.watch:

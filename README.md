@@ -2,7 +2,7 @@
 
 An applied-AI prototype for exploring how decisions and information move through a team. A FastAPI backend exposes a directed communication graph, a record of extracted facts and decisions, and query routes for changes, stakeholders and possible conflicts. A React interface consumes those endpoints.
 
-This is a hackathon prototype, not an autonomous assistant: the query router uses intent keywords and graph analysis, and it does not send messages or take actions. Conflict flags and stakeholder suggestions are prompts for human review, not definitive judgments.
+The original dashboard remains a hackathon-era analytical prototype: its query router uses intent keywords and graph analysis. A separate, optional bounded autonomous intake worker polls a local folder, uses a model and evidence checks to record observations, and queues uncertainty for review. Neither component sends messages, updates external catalogs, or connects to live accounts. Conflict flags and stakeholder suggestions are prompts for human review, not definitive judgments.
 
 ## Run locally
 
@@ -35,7 +35,7 @@ Try **Knowledge Graph** to see people and topics connected by live API data, or 
 | Path | Purpose |
 | --- | --- |
 | `api/` | FastAPI routes and data contracts |
-| `agents/` | Keyword-based routing, memory, coordination and conflict analysis |
+| `agents/` | Query routing, memory, coordination, guarded autonomous intake and conflict analysis |
 | `graph/`, `truth/` | Graph and decision stores |
 | `ingestion/`, `extraction/` | Ingestion, synthetic-data generator and optional LLM enrichment |
 | `data/` | Small synthetic input and precomputed graph/truth snapshots |
@@ -56,8 +56,8 @@ npm run build
 
 To test HTTP directly: `curl http://127.0.0.1:8000/api/health`. The API tests exercise health, queries, conflict and overload outputs, validation, edge serialization and graph connections.
 
-Do not commit a real `.env`, Python environments, caches, or organizational messages. `.env.example` documents optional extraction configuration; keep real provider credentials only in your local environment. Optional live extraction and production deployment are outside the baseline tests. No license is implied for third-party datasets.
+Do not commit a real `.env`, Python environments, caches, or organizational messages. `.env.example` documents optional extraction configuration; keep real provider credentials only in your local environment. Optional live extraction and production deployment are outside the baseline tests. No repository-wide license is currently declared; no license is implied for third-party datasets.
 
 ## Optional autonomous intake
 
-Process new supplier messages without a prompt and surface evidence-backed review items. See [autonomous intake](docs/autonomous-intake.md).
+Process supplier messages from an approved local folder without a per-message prompt. The worker supports continuous polling, grounded observations, replay protection, temporal/source checks and a read-only review queue. The local model is optional for the dashboard but required for AI extraction. Run on synthetic or appropriately authorized public data only. See [autonomous intake](docs/autonomous-intake.md), [eSIM benchmark](docs/esim-benchmark.md) and [Apache release-vote evaluation](docs/apache-mail-evaluation.md) for scope and measured limitations.

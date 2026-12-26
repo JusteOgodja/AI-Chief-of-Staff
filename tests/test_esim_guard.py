@@ -79,7 +79,9 @@ def test_quoted_old_values_and_unrelated_claim_rejected(tmp_path):
         return json.dumps({"facts": [{"field": "validity_days", "value": "7 days", "quote": text}]})
 
     with closing(connect(tmp_path / "test.sqlite")) as conn:
-        assert scan(conn, inbox, EsimGuardedExtractor(model)) == {"no_claims": 2}
+        assert scan(conn, inbox, EsimGuardedExtractor(model)) == {"no_claims": 1, "pending_review": 1}
+        assert conn.execute("SELECT quote FROM pending_interpretations WHERE message_id='actual'").fetchone() == (
+            "The standard validity changes from 7 days to 14 days.",)
         assert conn.execute("SELECT COUNT(*) FROM facts").fetchone()[0] == 0
 
 
@@ -105,3 +107,72 @@ def test_from_after_blank_line_is_not_treated_as_current_envelope():
     message = ("Subject: Re: Existing offer\n\n"
                "From: A previous conversation\nThe suggested allowance is 20 GB.")
     assert screen(message) == ([], None)
+
+
+def test_multi_sentence_conflict_keeps_other_offer_field_and_baseline(tmp_path):
+    inbox = tmp_path / "inbox"
+    inbox.mkdir()
+    put(inbox, "01.json", "start", "Current allowance: 4 GB.")
+    put(inbox, "02.json", "conflict", "The distributor sheet shows 6 GB; the checkout export still shows 4 GB and may be cached. We cannot confirm which allowance applies. No new term is authorized until we reconcile the two views.")
+    put(inbox, "03.json", "resolved", "Reconciliation is complete and the standard offer now includes 5 GB.")
+
+    def model(text):
+        assert "6 GB" not in text
+        value = "4 GB" if "4 GB" in text else "5 GB"
+        return json.dumps({"facts": [{"field": "data_gb", "value": value, "quote": text}]})
+
+    with closing(connect(tmp_path / "test.sqlite")) as conn:
+        assert scan(conn, inbox, EsimGuardedExtractor(model)) == {"processed": 2, "pending_review": 1}
+        assert conn.execute("SELECT value FROM facts WHERE message_id='conflict'").fetchall() == []
+        assert conn.execute("SELECT quote FROM pending_interpretations WHERE message_id='conflict'").fetchone() == (
+            "We cannot confirm which allowance applies.",)
+        alert, = reviews(conn)
+        assert (alert["previous_id"], alert["previous_value"], alert["new_value"]) == ("start", "4 GB", "5 GB")
+
+
+def test_draft_subject_only_scopes_the_proposal_and_not_confirmed_price(tmp_path):
+    inbox = tmp_path / "inbox"
+    inbox.mkdir()
+    put(inbox, "01.json", "proposal", "Subject: Budget discussion\nFrom: partner@example.invalid\n\nCommercial has sketched a possible 17 GB plan at EUR 16.00 for next quarter, subject to sign-off. This is still a proposal; the offer has not changed.")
+    put(inbox, "02.json", "mixed", "Subject: Receipts and a separate draft amendment\nFrom: partner@example.invalid\n\nThe public rate for the standing offer is now EUR 13.50, tax included. Channel partners received a draft for a 21-day extension; that extension is still awaiting approval for the standing offer.")
+
+    def omitted(text):
+        assert "EUR 16.00" not in text
+        assert "21-day" not in text
+        return '{"facts":[]}'
+
+    with closing(connect(tmp_path / "test.sqlite")) as conn:
+        assert scan(conn, inbox, EsimGuardedExtractor(omitted)) == {"pending_review": 2}
+        assert conn.execute("SELECT message_id,field,value FROM facts").fetchall() == [("mixed", "price", "13.5 EUR")]
+        assert conn.execute("SELECT count(*) FROM pending_interpretations").fetchone() == (2,)
+
+
+def test_repeated_incompatible_confirmed_values_do_not_pick_first(tmp_path):
+    inbox = tmp_path / "inbox"
+    inbox.mkdir()
+    put(inbox, "01.json", "conflict", "The confirmed quota is 3 GB. The confirmed quota is 6 GB. The standard price is EUR 9.")
+
+    def model(text):
+        assert "3 GB" not in text and "6 GB" not in text
+        return '{"facts":[]}'
+
+    with closing(connect(tmp_path / "test.sqlite")) as conn:
+        assert scan(conn, inbox, EsimGuardedExtractor(model)) == {"pending_review": 1}
+        assert conn.execute("SELECT field,value FROM facts").fetchall() == [("price", "9 EUR")]
+
+
+def test_semantic_field_support_excludes_fees_usage_and_nonoffer_dates(tmp_path):
+    inbox = tmp_path / "inbox"
+    inbox.mkdir()
+    put(inbox, "01.json", "message", "The confirmed standard price is EUR 9. Partner fee: EUR 5 per sale. Usage balance: 2 GB. Support response deadline is 7 days.")
+
+    def model(text):
+        return json.dumps({"facts":[
+            {"field":"price","value":"9 EUR","quote":"The confirmed standard price is EUR 9."},
+            {"field":"data_gb","value":"2 GB","quote":"Usage balance: 2 GB."},
+            {"field":"validity_days","value":"7 days","quote":"Support response deadline is 7 days."},
+        ]})
+
+    with closing(connect(tmp_path / "test.sqlite")) as conn:
+        assert scan(conn, inbox, EsimGuardedExtractor(model)) == {"processed": 1}
+        assert conn.execute("SELECT field,value FROM facts").fetchall() == [("price", "9 EUR")]

@@ -1,0 +1,5 @@
+{
+  "message_id": "sf-ae-b3",
+  "offer_id": "saffrune-aegean-week",
+  "body": "Subject: Aegean Week discrepancy between supplier views\nFrom: commercial@saffrune.example\n\nThe distributor sheet shows 6 GB; the checkout export still shows 4 GB and may be cached. We cannot confirm which allowance applies. No new term is authorized until we reconcile the two views."
+}
