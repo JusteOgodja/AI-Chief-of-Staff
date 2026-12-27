@@ -81,7 +81,7 @@ export default function Dashboard() {
   return (
     <AppLayout>
       <WelcomeGuide />
-      <div className="mb-4 mt-10 flex flex-wrap items-end justify-between gap-3">
+      <div className="mb-4 mt-10 flex flex-wrap items-end justify-between gap-3 border-t border-border pt-8">
         <div>
           <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-teal-700">Explore the archive</p>
           <h2 className="mt-1 text-xl font-semibold tracking-tight">Workspace in numbers</h2>
@@ -92,7 +92,7 @@ export default function Dashboard() {
         </span>
       </div>
       {/* Metrics */}
-      <div className="mb-8 grid grid-cols-1 gap-3 min-[390px]:grid-cols-2 xl:grid-cols-4">
+      <div className="mb-8 grid grid-cols-1 gap-3 min-[390px]:grid-cols-2 lg:grid-cols-4">
         <MetricCard
           title="People"
           value={graphStats?.people_count ?? '—'}
@@ -127,6 +127,9 @@ export default function Dashboard() {
         />
       </div>
 
+      <details className="research-disclosure">
+        <summary>Explore further: archive activity, queries and relationship statistics</summary>
+        <div className="mt-5">
       {/* Query Input */}
       <motion.div
         initial={{ opacity: 0, y: 10 }}
@@ -280,6 +283,8 @@ export default function Dashboard() {
           </div>
         </div>
       </motion.div>
+        </div>
+      </details>
     </AppLayout>
   );
 }

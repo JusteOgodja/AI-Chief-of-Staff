@@ -53,13 +53,13 @@ export default function HostedInference() {
   }
 
   return (
-    <section aria-label="Hosted extraction" className="overflow-hidden rounded-[24px] border border-border bg-white shadow-sm">
-      <div className="bg-slate-950 px-5 py-6 text-white sm:px-7">
-        <p className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-teal-200"><FlaskConical className="size-4" /> Interactive experiment</p>
-        <h2 className="mt-2 text-2xl font-bold tracking-tight">Extract facts. Verify evidence. Flag uncertainty.</h2>
-        <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-300">Groq GPT-OSS 20B extracts claims from one fixed fictional message. The guard checks exact evidence. Results may be cached to preserve the free quota. No custom prompts, mailbox access or real catalogue changes.</p>
+    <section aria-label="Hosted extraction" className="research-experiment overflow-hidden">
+      <div className="research-experiment-header">
+        <p className="research-kicker flex items-center gap-2"><FlaskConical className="size-4" /> Interactive experiment</p>
+        <h2 className="mt-3 text-2xl tracking-tight">Extract facts. Verify evidence. Flag uncertainty.</h2>
+        <p className="mt-3 max-w-3xl text-sm leading-6 text-muted-foreground">Groq GPT-OSS 20B extracts claims from one fixed fictional message. The guard checks exact evidence. Results may be cached to preserve the free quota. No custom prompts, mailbox access or real catalogue changes.</p>
         <div className="mt-5 grid gap-2 sm:grid-cols-3">
-          {["Choose a fictional message", "Run the guarded model", "Inspect facts and review signals"].map((step, index) => <div key={step} className="flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 p-3 text-xs font-medium"><span className="grid size-6 shrink-0 place-items-center rounded-full bg-teal-300/15 font-bold text-teal-200">{index + 1}</span>{step}</div>)}
+          {["Choose a fictional message", "Run the guarded model", "Inspect facts and review signals"].map((step, index) => <div key={step} className="research-experiment-step flex items-center gap-2 text-xs font-medium"><span className="grid size-6 shrink-0 place-items-center rounded-full font-bold">{index + 1}</span>{step}</div>)}
         </div>
       </div>
       <div className="space-y-6 p-5 sm:p-7">
