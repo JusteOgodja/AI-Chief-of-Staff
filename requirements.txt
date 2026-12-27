@@ -1,10 +1,24 @@
-# Runtime dependencies (direct pins verified with Python 3.11 on Windows).
-# No Streamlit, Pyvis, pandas or NumPy imports exist in the application.
--c constraints-py311.txt
+# Runtime lock: direct and transitive pins, verified on Python 3.11 and 3.12.
+# Flat PEP 508 requirements for native Vercel and local pip compatibility.
+annotated-doc==0.0.7
+annotated-types==0.8.0
+anyio==4.16.0
+certifi==2026.11.20
+charset-normalizer==3.5.3
+click==8.5.1
+colorama==0.4.6 ; sys_platform == "win32"
 fastapi==0.168.3
-uvicorn==0.58.0
+h11==0.16.0
+idna==3.22
 networkx==3.6.1
+opentelemetry-api==1.46.2
 pydantic==2.14.4
 pydantic-settings==2.16.4
+pydantic_core==2.50.5
 python-dotenv==1.2.4
 requests==2.34.2
+starlette==1.11.2
+typing-inspection==0.4.5
+typing_extensions==4.16.0
+urllib3==2.8.1
+uvicorn==0.58.0
