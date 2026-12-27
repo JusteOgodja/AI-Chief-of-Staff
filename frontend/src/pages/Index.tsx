@@ -12,8 +12,8 @@ import {
   AlertTriangle,
   Clock,
 } from "lucide-react";
-import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from "recharts";
 import AppLayout from "@/components/layout/AppLayout";
+import WelcomeGuide from "@/components/shared/WelcomeGuide";
 import MetricCard from "@/components/shared/MetricCard";
 import QueryInput from "@/components/shared/QueryInput";
 import ActivityTimeline from "@/components/shared/ActivityTimeline";
@@ -25,13 +25,6 @@ const quickActions = [
   { label: "Conflicts", icon: AlertTriangle, to: "/conflicts", desc: "Review conflict signals" },
   { label: "What Changed", icon: Clock, to: "/changes", desc: "Explore recent changes" },
 ];
-
-function getGreeting() {
-  const h = new Date().getHours();
-  if (h < 12) return "Good morning";
-  if (h < 18) return "Good afternoon";
-  return "Good evening";
-}
 
 export default function Dashboard() {
   const navigate = useNavigate();
@@ -87,37 +80,19 @@ export default function Dashboard() {
 
   return (
     <AppLayout>
-      {/* Header */}
-      <motion.div
-        initial={{ opacity: 0, y: -10 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="mb-8"
-      >
-        <div className="flex items-end justify-between">
-          <div>
-            <h1 className="text-2xl font-bold tracking-tight text-foreground">
-              {getGreeting()}
-            </h1>
-            <p className="mt-1 text-sm text-muted-foreground">
-              {IS_PUBLIC_DEMO ? "Bundled archived synthetic dataset; today is" : "Current local dataset,"}{" "}
-              {new Date().toLocaleDateString("en-US", {
-                weekday: "long",
-                month: "long",
-                day: "numeric",
-              })}
-              .
-            </p>
-          </div>
-          <div className="hidden items-center gap-2 sm:flex">
-            <span role="status" className="rounded-lg border border-border bg-card px-3 py-2 text-xs">
-              {loading ? "Checking backend…" : health ? "Backend connected" : "Backend unavailable"}
-            </span>
-          </div>
+      <WelcomeGuide />
+      <div className="mb-4 mt-10 flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-teal-700">Explore the archive</p>
+          <h2 className="mt-1 text-xl font-semibold tracking-tight">Workspace in numbers</h2>
+          <p className="mt-1 text-sm text-muted-foreground">{IS_PUBLIC_DEMO ? "Snapshot of the bundled fictional dataset. Recent activity may be empty." : "Current local dataset."}</p>
         </div>
-      </motion.div>
-
+        <span role="status" className="rounded-full border border-border bg-card px-3 py-2 text-xs font-medium">
+          {loading ? "Checking backend…" : health ? "Backend connected" : "Backend unavailable"}
+        </span>
+      </div>
       {/* Metrics */}
-      <div className="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="mb-8 grid grid-cols-1 gap-3 min-[390px]:grid-cols-2 xl:grid-cols-4">
         <MetricCard
           title="People"
           value={graphStats?.people_count ?? '—'}
@@ -162,7 +137,7 @@ export default function Dashboard() {
         <QueryInput
           onSubmit={handleQuery}
           large
-          placeholder="Ask anything about your organization..."
+          placeholder="Choose a suggested question or enter an archive query"
           suggestions={[
             "What changed today?",
             "Who needs to know about the security audit?",
@@ -181,10 +156,10 @@ export default function Dashboard() {
           className="lg:col-span-2"
         >
           <div className="glass-card rounded-xl">
-            <div className="flex items-center justify-between border-b border-border px-5 py-4">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-5 py-4">
               <div>
-                <h2 className="text-sm font-semibold text-foreground">Organizational Activity</h2>
-                <p className="text-[11px] text-muted-foreground">Decisions, topics and facts — last 7 days</p>
+                <h2 className="text-sm font-semibold text-foreground">Archive activity</h2>
+                <p className="text-[11px] text-muted-foreground">Decisions, topics and facts · last 7 days</p>
               </div>
               <div className="flex items-center gap-3">
                 <div className="flex items-center gap-1.5">
@@ -202,40 +177,27 @@ export default function Dashboard() {
               </div>
             </div>
             <div className="p-4">
-              {weekly ? <ResponsiveContainer width="100%" height={220}>
-                <BarChart data={activityChartData} barGap={2} barCategoryGap="20%">
-                  <CartesianGrid strokeDasharray="3 3" stroke="hsl(214, 32%, 91%)" vertical={false} />
-                  <XAxis
-                    dataKey="name"
-                    tick={{ fontSize: 11, fill: "hsl(215, 16%, 47%)" }}
-                    axisLine={false}
-                    tickLine={false}
-                  />
-                  <YAxis
-                    tick={{ fontSize: 11, fill: "hsl(215, 16%, 47%)" }}
-                    axisLine={false}
-                    tickLine={false}
-                    width={30}
-                  />
-                  <Tooltip
-                    contentStyle={{
-                      backgroundColor: "hsl(0, 0%, 100%)",
-                      border: "1px solid hsl(214, 32%, 91%)",
-                      borderRadius: "8px",
-                      fontSize: "12px",
-                      boxShadow: "0 4px 12px rgba(0,0,0,0.08)",
-                    }}
-                  />
-                  <Bar dataKey="decisions" fill="hsl(217, 91%, 60%)" radius={[4, 4, 0, 0]} name="Decisions" />
-                  <Bar dataKey="topics" fill="hsl(160, 84%, 39%)" radius={[4, 4, 0, 0]} name="Topics" />
-                  <Bar dataKey="facts" fill="hsl(38, 92%, 50%)" radius={[4, 4, 0, 0]} name="Facts" />
-                </BarChart>
-              </ResponsiveContainer> : <p className="py-12 text-center text-sm text-muted-foreground">{loading ? 'Loading activity…' : 'Activity is unavailable.'}</p>}
+              {weekly ? (
+                <div aria-label="Archive activity chart" className="space-y-3">
+                  <div className="grid grid-cols-7 items-end gap-2">
+                    {activityChartData.map((day, i) => {
+                      const maximum = Math.max(1, ...activityChartData.flatMap(d => [d.decisions, d.topics, d.facts]));
+                      return <div key={i} className="min-w-0 space-y-2">
+                        <div aria-label={day.name + ": " + day.decisions + " decisions, " + day.topics + " topics, " + day.facts + " facts"} role="img" className="flex h-32 items-end justify-center gap-1 rounded-lg border-b border-border bg-slate-50/70 p-1">
+                          {[["bg-primary", day.decisions], ["bg-emerald-500", day.topics], ["bg-amber-500", day.facts]].map(([color, count]) => <span key={color} title={String(count)} className={`w-2 rounded-t sm:w-3 ${color}`} style={{ height: (Number(count) / maximum) * 100 + "%" }} />)}
+                        </div>
+                        <p className="truncate text-center text-[10px] font-medium text-muted-foreground sm:text-xs">{day.name}</p>
+                      </div>;
+                    })}
+                  </div>
+                  {activityChartData.every(day => day.decisions + day.topics + day.facts === 0) && <p className="rounded-lg bg-slate-50 p-3 text-center text-xs text-muted-foreground">No activity recorded in this seven-day window.</p>}
+                </div>
+              ) : <p className="py-12 text-center text-sm text-muted-foreground">{loading ? 'Loading activity…' : 'Activity is unavailable.'}</p>}
             </div>
           </div>
         </motion.div>
 
-        {/* Quick Actions */}
+        {/* Explore further */}
         <motion.div
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
@@ -243,7 +205,7 @@ export default function Dashboard() {
           className="space-y-4"
         >
           <div className="glass-card rounded-xl p-5">
-            <h2 className="mb-4 text-sm font-semibold text-foreground">Quick Actions</h2>
+            <h2 className="mb-4 text-sm font-semibold text-foreground">Explore further</h2>
             <div className="space-y-2">
               {quickActions.map((action) => (
                 <button
@@ -264,9 +226,9 @@ export default function Dashboard() {
             </div>
           </div>
 
-          {/* Network Health */}
+          {/* Relationships & signals */}
           <div className="glass-card rounded-xl p-5">
-            <h2 className="mb-3 text-sm font-semibold text-foreground">Network Health</h2>
+            <h2 className="mb-3 text-sm font-semibold text-foreground">Relationships & signals</h2>
             <div className="space-y-3">
               <div className="flex items-center justify-between">
                 <span className="text-xs text-muted-foreground">Graph Density</span>
@@ -301,7 +263,7 @@ export default function Dashboard() {
         className="mt-6"
       >
         <div className="glass-card rounded-xl">
-          <div className="flex items-center justify-between border-b border-border px-5 py-4">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-5 py-4">
             <div>
               <h2 className="text-sm font-semibold text-foreground">Recent Activity</h2>
               <p className="text-[11px] text-muted-foreground">Last 24 hours</p>

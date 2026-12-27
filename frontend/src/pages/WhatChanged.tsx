@@ -63,19 +63,20 @@ export default function WhatChanged() {
         {/* Header */}
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <h1 className="text-2xl font-bold text-foreground">What Changed</h1>
+            <p className="mb-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-teal-700">Investigate history</p><h1 className="text-3xl font-bold tracking-tight text-foreground">Decision timeline</h1>
             <p className="text-sm text-muted-foreground">
-              Real-time tracking of organizational changes — last 24 hours.
+              Recorded organizational changes in the last 24 hours. Archives can legitimately contain no recent records.
             </p>
           </div>
           <div className="relative">
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <input
               type="text"
+              aria-label="Search recorded changes"
               placeholder="Search..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="h-9 w-56 rounded-lg border border-border bg-card pl-9 pr-3 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary/50 focus:outline-none"
+              className="h-10 w-full sm:w-56 rounded-lg border border-border bg-card pl-9 pr-3 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary/50 focus:outline-none"
             />
           </div>
         </div>
