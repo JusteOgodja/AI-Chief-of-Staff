@@ -72,6 +72,6 @@ attestation; correct content evidence alone cannot supply it. Future dates,
 conflicting equal-date observations, unverified or undated downgrades are
 rejected or routed to review. The worker may miss unfamiliar language, queue
 valid facts or fail when a model is unavailable. Cancellation remains review-only.
-The appropriate portfolio claim is bounded autonomous intake with evidence,
+This evaluation supports bounded autonomous intake with evidence,
 abstention, local persistence, replay protection, and transparent review, not
 complete autonomous decision-making or production readiness.
