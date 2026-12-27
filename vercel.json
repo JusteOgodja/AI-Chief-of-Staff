@@ -1,0 +1,12 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "fastapi",
+  "buildCommand": "npm --prefix frontend ci --ignore-scripts && VITE_PUBLIC_DEMO=true npm --prefix frontend run build",
+  "functions": {
+    "app.py": {
+      "maxDuration": 30,
+      "includeFiles": "{frontend/dist/**,examples/dashboard/**,benchmarks/esim-validation-v2/**,scripts/evaluate_esim_*.py}",
+      "excludeFiles": "{frontend/node_modules/**,frontend/src/**,frontend/public/**,.venv*/**,.uv-cache/**,.git/**,tests/**,runtime/**,data/**,benchmarks/esim-benchmark/**,benchmarks/esim-review-holdout/**,.env,.env.*,**/.env,**/.env.*}"
+    }
+  }
+}
