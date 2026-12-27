@@ -135,9 +135,9 @@ export default function KnowledgeGraph() {
         {/* Header */}
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h1 className="text-2xl font-bold text-foreground">Knowledge Graph</h1>
+            <p className="mb-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-teal-700">Investigate relationships</p><h1 className="text-3xl font-bold tracking-tight text-foreground">Knowledge graph</h1>
             <p className="text-sm text-muted-foreground">
-              {graphStats?.total_nodes || 0} nodes · {graphStats?.total_edges || 0} edges · {((graphStats?.density || 0) * 100).toFixed(1)}% density
+              {graphStats ? `${graphStats.total_nodes} nodes · ${graphStats.total_edges} edges · ${(graphStats.density * 100).toFixed(1)}% density` : "Connection data not yet available"}
             </p>
           </div>
           <div className="flex items-center gap-2">
@@ -145,7 +145,8 @@ export default function KnowledgeGraph() {
               <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               <input
                 type="text"
-                placeholder="Search nodes..."
+                aria-label="Search graph nodes"
+              placeholder="Search nodes..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 className="h-9 rounded-lg border border-border bg-card pl-9 pr-3 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary/50 focus:outline-none"
@@ -157,12 +158,14 @@ export default function KnowledgeGraph() {
         {loading && <p role="status" className="text-sm text-muted-foreground">Loading knowledge graph…</p>}
         {error && <p role="alert" className="rounded-lg border border-destructive/50 p-3 text-sm">{error}</p>}
 
+        <p className="rounded-xl border border-border bg-white p-4 text-sm leading-6 text-muted-foreground"><strong className="text-foreground">How to use:</strong> Filter people, topics or decisions, then select a node to inspect its connections. The graph shows recorded relationships, not causality.</p>
         {/* Filters */}
         <div className="flex flex-wrap items-center gap-2">
           <Filter className="h-4 w-4 text-muted-foreground" />
           {(["all", "person", "topic", "decision"] as FilterType[]).map((f) => (
             <button
               key={f}
+              aria-pressed={filter === f}
               onClick={() => setFilter(f)}
               className={`rounded-lg px-3 py-1.5 text-xs font-medium capitalize transition-all ${
                 filter === f
@@ -180,14 +183,14 @@ export default function KnowledgeGraph() {
           ))}
 
           <div className="ml-auto flex items-center gap-1">
-            <button onClick={() => setZoom((z) => Math.max(0.5, z - 0.1))} className="rounded-lg p-2 text-muted-foreground hover:bg-muted">
+            <button aria-label="Zoom out" onClick={() => setZoom((z) => Math.max(0.5, z - 0.1))} className="rounded-lg p-2 text-muted-foreground hover:bg-muted">
               <ZoomOut className="h-4 w-4" />
             </button>
             <span className="min-w-[3rem] text-center text-xs text-muted-foreground">{Math.round(zoom * 100)}%</span>
-            <button onClick={() => setZoom((z) => Math.min(2, z + 0.1))} className="rounded-lg p-2 text-muted-foreground hover:bg-muted">
+            <button aria-label="Zoom in" onClick={() => setZoom((z) => Math.min(2, z + 0.1))} className="rounded-lg p-2 text-muted-foreground hover:bg-muted">
               <ZoomIn className="h-4 w-4" />
             </button>
-            <button onClick={() => setZoom(1)} className="rounded-lg p-2 text-muted-foreground hover:bg-muted">
+            <button aria-label="Reset zoom" onClick={() => setZoom(1)} className="rounded-lg p-2 text-muted-foreground hover:bg-muted">
               <Maximize2 className="h-4 w-4" />
             </button>
           </div>
@@ -195,7 +198,7 @@ export default function KnowledgeGraph() {
 
         {/* Graph + Detail */}
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-          <div ref={containerRef} className="glass-card overflow-hidden rounded-xl lg:col-span-2" style={{ minHeight: 500 }}>
+          <div ref={containerRef} className="glass-card min-w-0 overflow-hidden rounded-2xl lg:col-span-2" style={{ minHeight: 440 }}>
             <svg
               ref={svgRef}
               width={dimensions.width}
@@ -232,6 +235,11 @@ export default function KnowledgeGraph() {
                 return (
                   <g
                     key={node.id}
+                    role="button"
+                    tabIndex={0}
+                    aria-label={node.label + " (" + node.type + ")"}
+                    aria-pressed={isSelected}
+                    onKeyDown={event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); setSelectedNode(isSelected ? null : node); } }}
                     onClick={() => setSelectedNode(isSelected ? null : node)}
                     className="cursor-pointer"
                     opacity={isDimmed ? 0.2 : 1}
@@ -277,7 +285,7 @@ export default function KnowledgeGraph() {
                 <div className="space-y-2">
                   <NodeBadge type={selectedNode.type} size="md" />
                   <h3 className="text-lg font-semibold text-foreground">{selectedNode.label}</h3>
-                  <p className="text-xs text-muted-foreground">{selectedNode.id}</p>
+                  <p className="break-all text-xs text-muted-foreground">{selectedNode.id}</p>
                 </div>
 
                 <div className="grid grid-cols-2 gap-3">
@@ -324,11 +332,11 @@ export default function KnowledgeGraph() {
               <h3 className="mb-3 text-sm font-semibold text-foreground">Graph Statistics</h3>
               <div className="space-y-2.5">
                 {[
-                  { label: "Total Nodes", value: graphStats?.total_nodes || 0 },
-                  { label: "People", value: graphStats?.people_count || 0, color: nodeColors.person },
-                  { label: "Topics", value: graphStats?.topics_count || 0, color: nodeColors.topic },
-                  { label: "Decisions", value: graphStats?.decisions_count || 0, color: nodeColors.decision },
-                  { label: "Total Edges", value: graphStats?.total_edges || 0 },
+                  { label: "Total Nodes", value: graphStats?.total_nodes ?? "—" },
+                  { label: "People", value: graphStats?.people_count ?? "—", color: nodeColors.person },
+                  { label: "Topics", value: graphStats?.topics_count ?? "—", color: nodeColors.topic },
+                  { label: "Decisions", value: graphStats?.decisions_count ?? "—", color: nodeColors.decision },
+                  { label: "Total Edges", value: graphStats?.total_edges ?? "—" },
                   { label: "Network Density", value: `${((graphStats?.density || 0) * 100).toFixed(1)}%` },
                 ].map((stat) => (
                   <div key={stat.label} className="flex items-center justify-between">

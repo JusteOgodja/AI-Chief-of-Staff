@@ -5,7 +5,7 @@ import HostedInference from "@/components/HostedInference";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { apiClient, type ReviewQueueItem } from "@/lib/api";
+import { apiClient, IS_PUBLIC_DEMO, type ReviewQueueItem } from "@/lib/api";
 
 function withoutSourceUrls(value: string) {
   return value.replace(/\b(?:(?:https?|ftp|file):\/\/|www\.)[^\s<>"']+/gi, "[link omitted]");
@@ -54,19 +54,20 @@ export default function NeedsReview() {
     <AppLayout>
       <section className="flex min-w-0 flex-col gap-6" aria-labelledby="needs-review-heading">
         <header className="flex flex-col gap-2">
-          <h1 id="needs-review-heading" className="flex items-center gap-2 text-2xl font-bold">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-teal-700">Guided experiment &amp; oversight</p>
+          <h1 id="needs-review-heading" className="flex items-center gap-2 text-3xl font-bold tracking-tight">
             <ClipboardList className="size-6 shrink-0 text-primary" aria-hidden="true" />
-            Needs review
+            Try &amp; review
           </h1>
           <p className="text-sm text-muted-foreground">
-            These signals are read-only. Proposed statuses are not official decisions.
+            Run a controlled model experiment, then explore the archived review queue. These signals are read-only. Proposed statuses are not official decisions.
           </p>
         </header>
 
-        {data?.mode === "synthetic_oracle_replay" && data.replay && <HostedInference />}
+        {(IS_PUBLIC_DEMO || (data?.mode === "synthetic_oracle_replay" && data.replay)) && <HostedInference />}
         {data?.mode === "synthetic_oracle_replay" && data.replay && (
           <div className="glass-card rounded-xl p-5 space-y-4 text-sm">
-            <h2 className="font-semibold text-lg">Guarded intake replay</h2>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-teal-700">Archive · separate from live extraction</p><h2 className="font-semibold text-xl">Guarded intake replay</h2>
             <p className="text-muted-foreground">
               The server ran the actual guard and deduplication code on a frozen fictional inbox at startup.
               Extraction outputs in this replay are supplied from reference labels, not a live model. The optional hosted experiment above is separate.
@@ -108,12 +109,13 @@ export default function NeedsReview() {
           <p role="status" className="text-sm text-muted-foreground">No items need review.</p>
         ) : (
           <div className="flex min-w-0 flex-col gap-3">
+            <div><p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-teal-700">Archived signals</p><h2 className="text-xl font-semibold">Review queue</h2><p className="mt-1 text-sm text-muted-foreground">Inspect why each claim was held and the source excerpt, without changing the archived state.</p></div>
             <h2 className="text-sm font-medium">
               {data.total === data.items.length
                 ? data.total + (data.total === 1 ? " item" : " items")
                 : "Showing " + data.items.length + " of " + data.total + " items"}
             </h2>
-            <ul className="grid min-w-0 gap-4" aria-label="Review queue items">
+            <ul className="grid min-w-0 gap-4 xl:grid-cols-2" aria-label="Review queue items">
               {data.items.map((item, index) => (
                 <ReviewItem key={item.message_id + ":" + item.scope + ":" + index} item={item} />
               ))}

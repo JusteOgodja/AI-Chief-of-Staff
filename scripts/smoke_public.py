@@ -22,7 +22,8 @@ def check(base, hosted=None):
         with get(asset) as response:
             assert "javascript" in response.headers["Content-Type"]
             source = response.read().decode()
-            assert "Public demo" in source and "gold-supplied artificial extractor" in source
+            assert "Synthetic, read-only research demo" in source and "reference labels, not a live model" in source
+            assert "Decision intelligence workspace" in source and "Actual hosted inference result" in source
 
     with get("/api/health") as response:
         assert json.load(response)["graph_nodes"] == 38

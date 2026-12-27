@@ -43,9 +43,10 @@ export default function Conflicts() {
     <AppLayout>
       <div className="space-y-6">
         <header>
-          <h1 className="text-2xl font-bold">Conflicts &amp; Alerts</h1>
-          <p className="text-sm text-muted-foreground">Signals from the current dataset. Review the underlying evidence before acting.</p>
+          <p className="mb-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-teal-700">Investigate risk</p><h1 className="text-3xl font-bold tracking-tight">Risk signals</h1>
+          <p className="text-sm text-muted-foreground">Inspect potential contradictions and information load from the current dataset. These are signals to investigate, not final judgments.</p>
         </header>
+        <p className="rounded-xl border border-border bg-white p-4 text-sm leading-6 text-muted-foreground"><strong className="text-foreground">How to use:</strong> Read contradictory records on the left; select a fictional stakeholder on the right to check the recorded information load.</p>
         {loadError && <p role="alert" className="text-sm text-destructive">{loadError}</p>}
         <div className="grid gap-6 lg:grid-cols-2">
           <section className="glass-card space-y-4 rounded-xl p-5">

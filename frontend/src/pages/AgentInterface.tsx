@@ -16,18 +16,16 @@ import QueryInput from "@/components/shared/QueryInput";
 import CollapsibleSection from "@/components/shared/CollapsibleSection";
 import NodeBadge from "@/components/shared/NodeBadge";
 import { queryExamples } from "@/lib/query-examples";
-import { apiClient, type QueryResponse } from "@/lib/api";
+import { apiClient, IS_PUBLIC_DEMO, type QueryResponse } from "@/lib/api";
 
 export default function AgentInterface() {
   const location = useLocation();
   const initialQuery = (location.state as { query?: string } | null)?.query;
   const [response, setResponse] = useState<QueryResponse | null>(null);
-  const [currentQuery, setCurrentQuery] = useState(initialQuery || "");
+  const [currentQuery, setCurrentQuery] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [queryHistory, setQueryHistory] = useState<string[]>(
-    initialQuery ? [initialQuery] : []
-  );
+  const [queryHistory, setQueryHistory] = useState<string[]>([]);
 
   const handleQuery = async (query: string) => {
     setCurrentQuery(query);
@@ -53,9 +51,9 @@ export default function AgentInterface() {
         {/* Header */}
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <h1 className="text-2xl font-bold text-foreground">AI Agent</h1>
+            <p className="mb-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-teal-700">Explore the archive</p><h1 className="text-3xl font-bold tracking-tight text-foreground">Ask the workspace</h1>
             <p className="text-sm text-muted-foreground">
-              Ask questions in natural language — the orchestrator routes to the right agent.
+              {IS_PUBLIC_DEMO ? "Search the fictional archive with rule-based question routing. For hosted AI extraction, use Try & review." : "Ask questions in natural language; the orchestrator routes to the appropriate agent."}
             </p>
           </div>
           {queryHistory.length > 0 && (
@@ -66,9 +64,12 @@ export default function AgentInterface() {
           )}
         </div>
 
+        <p className="rounded-xl border border-border bg-white p-4 text-sm leading-6 text-muted-foreground"><strong className="text-foreground">How to use:</strong> Pick a sample question or enter your own archive query, select Ask, and inspect the cited results and recommended recipients. Suggested recipients are not notified.</p>
         {/* Query Input */}
         <QueryInput
           onSubmit={handleQuery}
+          initialValue={initialQuery}
+          disabled={isLoading}
           large
           placeholder="What do you want to know about your organization?"
           suggestions={queryExamples.map((e) => e.label)}
@@ -157,7 +158,7 @@ export default function AgentInterface() {
                       {(r.type === "decision" || r.type === "topic" || r.type === "person") && <NodeBadge type={r.type} />}
                       <div className="min-w-0 flex-1">
                         <p className="text-sm text-foreground">{r.content}</p>
-                        <div className="mt-1.5 flex items-center gap-2 text-[11px] text-muted-foreground">
+                        <div className="mt-1.5 flex flex-wrap items-center gap-2 break-all text-[11px] text-muted-foreground">
                           {r.type && <span>Type: {r.type}</span>}
                           {r.timestamp && <span>{new Date(r.timestamp).toLocaleString("en-US")}</span>}
                           {r.source && <span>Source: {r.source}</span>}
@@ -189,7 +190,7 @@ export default function AgentInterface() {
                       {(c.type === "decision" || c.type === "topic") ? <NodeBadge type={c.type} /> : <span className="text-xs text-muted-foreground">{c.type}</span>}
                       <div className="min-w-0 flex-1">
                         <p className="text-sm text-foreground">{c.content}</p>
-                        <div className="mt-1.5 flex items-center gap-2 text-[11px] text-muted-foreground">
+                        <div className="mt-1.5 flex flex-wrap items-center gap-2 break-all text-[11px] text-muted-foreground">
                           <span>{new Date(c.timestamp).toLocaleString("en-US")}</span>
                           <span>·</span>
                           {c.source && <span>{c.source}</span>}
@@ -219,8 +220,8 @@ export default function AgentInterface() {
                         </span>
                       </div>
                       <div className="min-w-0 flex-1">
-                        <p className="text-sm font-medium text-foreground">{n.person}</p>
-                        <div className="flex gap-3 text-[11px] text-muted-foreground">
+                        <p className="break-all text-sm font-medium text-foreground">{n.person}</p>
+                        <div className="flex flex-wrap gap-3 text-[11px] text-muted-foreground">
                           <span>Centrality: {(n.degree_centrality * 100).toFixed(0)}%</span>
                           <span>Volume: {n.communication_volume}</span>
                         </div>
@@ -237,9 +238,9 @@ export default function AgentInterface() {
               </CollapsibleSection>
             )}
 
-            {/* AI Reasoning */}
+            {/* Routing rationale */}
             <CollapsibleSection
-              title="AI Reasoning"
+              title="Routing rationale"
               icon={<Lightbulb className="h-4 w-4 text-primary" />}
             >
               <p className="text-sm leading-relaxed text-muted-foreground">
@@ -280,9 +281,9 @@ export default function AgentInterface() {
             <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl gradient-primary animate-pulse-glow">
               <Brain className="h-8 w-8 text-primary-foreground" />
             </div>
-            <h3 className="text-lg font-semibold text-foreground">Ask the AI Chief of Staff</h3>
+            <h3 className="text-lg font-semibold text-foreground">Start with a sample question</h3>
             <p className="mt-1 text-sm text-muted-foreground">
-              Type a question above to get intelligent, grounded answers about your organization.
+              Select a question above to see a grounded response using the available archive.
             </p>
 
             {/* Agent Cards */}
