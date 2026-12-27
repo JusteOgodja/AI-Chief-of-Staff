@@ -10,6 +10,7 @@ from pathlib import Path
 from fastapi import APIRouter, FastAPI, Query, Request
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
+from starlette.datastructures import Headers
 
 from backend.agents.esim_guard import EsimGuardedExtractor
 from backend.agents.intake import process_file, scan
@@ -59,6 +60,52 @@ def run_guard_replay() -> tuple[GuardReplay, tuple[PendingItem, ...]]:
         ), pending
 
 
+
+class LimitPostBody:
+    """Bound actual ASGI body bytes, even when a reverse proxy strips length."""
+
+    maximum = 8192
+
+    def __init__(self, app):
+        self.app = app
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] != "http" or scope["method"] != "POST":
+            return await self.app(scope, receive, send)
+
+        content_lengths = Headers(scope=scope).getlist("content-length")
+        if content_lengths:
+            try:
+                if len(content_lengths) != 1 or int(content_lengths[0]) < 0:
+                    raise ValueError
+                if int(content_lengths[0]) > self.maximum:
+                    return await JSONResponse({"detail": "Query body too large"}, 413)(scope, receive, send)
+            except ValueError:
+                return await JSONResponse({"detail": "Invalid request length"}, 400)(scope, receive, send)
+
+        body = bytearray()
+        while True:
+            message = await receive()
+            if message["type"] == "http.disconnect":
+                return
+            data = message.get("body", b"")
+            if len(body) + len(data) > self.maximum:
+                return await JSONResponse({"detail": "Query body too large"}, 413)(scope, receive, send)
+            body.extend(data)
+            if not message.get("more_body", False):
+                break
+        consumed = False
+
+        async def bounded_receive():
+            nonlocal consumed
+            if consumed:
+                return await receive()
+            consumed = True
+            return {"type": "http.request", "body": bytes(body), "more_body": False}
+
+        return await self.app(scope, bounded_receive, send)
+
+
 def create_public_app(frontend_dir: Path | None = None) -> FastAPI:
     """Create a separate public app using only bundled synthetic fixtures."""
     dist = (frontend_dir or PROJECT_ROOT / "frontend" / "dist").resolve()
@@ -96,22 +143,10 @@ def create_public_app(frontend_dir: Path | None = None) -> FastAPI:
     public.include_router(safe_router)
     public.dependency_overrides[get_orchestrator] = lambda: demo
 
+    public.add_middleware(LimitPostBody)
+
     @public.middleware("http")
     async def public_boundary(request: Request, call_next):
-        # Nothing accepts uploads or arbitrary messages. The single query body
-        # is bounded; reject chunked bodies instead of buffering unbounded input.
-        if request.method == "POST":
-            length = request.headers.get("content-length")
-            try:
-                size = int(length or "0")
-                if size < 0 or "transfer-encoding" in request.headers:
-                    raise ValueError
-            except ValueError:
-                return JSONResponse({"detail": "Invalid request length"}, 400)
-            if size > 8192:
-                return JSONResponse({"detail": "Query body too large"}, 413)
-            if request.url.path == "/api/query" and length is None:
-                return JSONResponse({"detail": "Content-Length is required"}, 411)
         response = await call_next(request)
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["X-Frame-Options"] = "DENY"

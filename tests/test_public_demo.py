@@ -37,6 +37,13 @@ def test_demo_ignores_runtime_and_provider_configuration(tmp_path, monkeypatch):
         assert query.json()["results"] and all(row["source"] for row in query.json()["results"])
         assert client.get("/api/changes?hours=99999999999999").status_code == 422
         assert client.post("/api/query", json={"query": "x" * 9000}).status_code == 413
+        # ASGI proxies may omit Content-Length. The same limit applies to
+        # actual streamed bytes and valid chunked requests still work.
+        chunked = client.post("/api/query", content=iter([b'{"query":"What is ', b'the current truth?"}']),
+                              headers={"Content-Type": "application/json"})
+        assert chunked.status_code == 200 and chunked.json()["results"]
+        assert client.post("/api/query", content=iter([b"x" * 4096, b"x" * 4096, b"x"]),
+                           headers={"Content-Type": "application/json"}).status_code == 413
         queue = client.get("/api/intake/review-queue").json()
         assert queue["mode"] == "synthetic_oracle_replay"
         assert queue["total"] == len(queue["items"]) == 7

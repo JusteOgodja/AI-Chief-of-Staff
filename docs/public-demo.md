@@ -43,6 +43,25 @@ docker build -t ai-chief-demo .
 docker run --rm -p 127.0.0.1:10000:10000 ai-chief-demo
 ```
 
+## Vercel Hobby deployment
+
+Import the public repository with its root directory (not `frontend/`) and
+the FastAPI framework preset. The tracked `app.py` exports only the isolated
+synthetic ASGI application. `.python-version` selects Python 3.12 (the
+runtime dependencies and tests also work with 3.11 for the local/Docker
+workspace). The tracked `vercel.json` creates the public React build and
+bundles only the required fixtures, entry-point support and static artifacts.
+No model credentials, databases, persistent disks or environment keys
+are required. Keep the personal, non-commercial demonstration on Hobby.
+
+The public API runs as an on-demand function; it does not host an always-on
+intake process. Middleware remains active for the bundled static assets.
+The GitHub workflow verifies the real ASGI entry point on 3.12, the build,
+the frontend asset and the query and review APIs. A live platform deployment
+still requires a final smoke and browser check.
+
+## Render deployment
+
 For Render, select this public GitHub repository and Docker runtime; use
 the repository root and free instance plan, default Docker command, and
 `/api/health` for the health check. No secrets, databases or paid resources
