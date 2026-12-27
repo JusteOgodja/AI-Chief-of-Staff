@@ -1,3 +1,4 @@
 # Optional hosted extraction only; requires explicit approved inputs and own key.
 -r requirements.txt
+-c constraints-py311.txt
 openai==3.74.1
