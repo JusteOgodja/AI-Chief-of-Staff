@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { AlertCircle, ClipboardList } from "lucide-react";
 import AppLayout from "@/components/layout/AppLayout";
+import HostedInference from "@/components/HostedInference";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -62,12 +63,13 @@ export default function NeedsReview() {
           </p>
         </header>
 
+        {data?.mode === "synthetic_oracle_replay" && data.replay && <HostedInference />}
         {data?.mode === "synthetic_oracle_replay" && data.replay && (
           <div className="glass-card rounded-xl p-5 space-y-4 text-sm">
             <h2 className="font-semibold text-lg">Guarded intake replay</h2>
             <p className="text-muted-foreground">
               The server ran the actual guard and deduplication code on a frozen fictional inbox at startup.
-              Extraction outputs are supplied from reference labels, not a live model. No visitor writes or provider calls are made.
+              Extraction outputs in this replay are supplied from reference labels, not a live model. The optional hosted experiment above is separate.
             </p>
             <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
               {[

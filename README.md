@@ -61,9 +61,11 @@ recent-change query can correctly return no results.
 The separate [public demo configuration](docs/public-demo.md) supports a
 bounded, read-only web deployment: rule-based query routing, a fixed fictional
 graph, and a live execution of the actual intake guard using frozen reference
-extractor outputs. It never reads local/runtime data or invokes a live model.
-The published evidence distinguishes this artificial replay from the recorded
-local-model evaluation.
+extractor outputs. It never reads local/runtime data. The optional hosted
+experiment sends only three fixed fictional samples to Groq GPT-OSS 20B when
+configured by the operator, and explicitly falls back to reference replay when
+unavailable. The published evidence separates actual hosted sample results,
+artificial replay and recorded local-model evaluation.
 
 ## Autonomous local intake
 

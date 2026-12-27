@@ -68,7 +68,7 @@ jobs:
             curl -fsS http://127.0.0.1:10000/api/health && break
             sleep 1
           done
-          python scripts/smoke_public.py
+          python scripts/smoke_public.py --hosted replay
 
   vercel-entrypoint:
     runs-on: ubuntu-latest
@@ -103,4 +103,4 @@ jobs:
             curl -fsS http://127.0.0.1:10000/api/health && break
             sleep 1
           done
-          python scripts/smoke_public.py
+          python scripts/smoke_public.py --hosted replay
