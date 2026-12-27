@@ -20,8 +20,8 @@ export default function AppLayout({ children }: AppLayoutProps) {
               <div role="note" className="rounded-lg border border-primary/20 bg-primary/5 px-4 py-3 text-sm text-muted-foreground">
                 <strong className="text-foreground">Synthetic, read-only research demo.</strong>{" "}
                 Queries run against the bundled historical graph with rule-based routing, not a live LLM.
-                No actual mailbox, external writes or live model inference. Please do not enter private information.
-                The Needs review page demonstrates the real guard with a gold-supplied artificial extractor.
+                No actual mailbox or external writes. Please do not enter private information.
+                Needs review includes a gold-supplied artificial extractor replay and a separate fixed-sample hosted inference experiment.
               </div>
             </aside>
           )}

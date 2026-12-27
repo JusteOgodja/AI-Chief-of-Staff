@@ -17,6 +17,7 @@ from backend.agents.intake import process_file, scan
 from backend.agents.orchestrator import AgentOrchestrator
 from backend.api.contracts import GuardReplay, PendingItem, ReplayReviewQueue
 from backend.api.main import dashboard_router, get_orchestrator
+from backend.api.live_demo import HostedDemo, SAMPLES
 from backend.config.paths import BENCHMARKS_DIR, DEMO_DIR, PROJECT_ROOT
 from backend.storage.intake import SCHEMA, reviews
 from scripts.evaluate_esim_review_holdout import GoldOracle, load_frozen_fixture
@@ -122,6 +123,7 @@ def create_public_app(frontend_dir: Path | None = None) -> FastAPI:
     if not demo.graph.number_of_nodes() or not demo.truth.entries:
         raise RuntimeError("Invalid bundled synthetic dashboard")
     replay, pending = run_guard_replay()
+    hosted = HostedDemo(os.getenv("GROQ_API_KEY"))
 
     public = FastAPI(title="AI Chief of Staff — Synthetic Demo", docs_url=None,
                      redoc_url=None, openapi_url=None)
@@ -156,7 +158,9 @@ def create_public_app(frontend_dir: Path | None = None) -> FastAPI:
             "img-src 'self' data:; font-src 'self'; connect-src 'self'; "
             "object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'"
         )
-        if request.url.path.startswith("/api/"):
+        if request.url.path.startswith("/api/") and not (
+            request.url.path.startswith("/api/live-demo/") and "Cache-Control" in response.headers
+        ):
             response.headers["Cache-Control"] = "no-store"
         return response
 
@@ -164,6 +168,23 @@ def create_public_app(frontend_dir: Path | None = None) -> FastAPI:
     def synthetic_review(limit: int = Query(30, ge=1, le=100)):
         return ReplayReviewQueue(enabled=True, total=len(pending), items=list(pending[:limit]),
                            mode="synthetic_oracle_replay", replay=replay)
+
+    @public.get("/api/live-demo/{sample_id}", include_in_schema=False)
+    def hosted_sample(sample_id: str, request: Request):
+        if sample_id not in SAMPLES:
+            return JSONResponse({"detail": "Unknown sample"}, status_code=404)
+        # Exact canonical path, no prompt/query/body/auth or cache-key variations.
+        if (request.scope.get("query_string") or
+                (request.scope.get("raw_path") is not None and
+                 request.scope["raw_path"] != f"/api/live-demo/{sample_id}".encode())
+                or request.headers.get("content-length", "0") != "0"
+                or "transfer-encoding" in request.headers or "authorization" in request.headers
+                or request.headers.get("sec-fetch-site") == "cross-site"
+                or request.headers.get("accept", "*/*") not in {"*/*", "application/json"}):
+            return JSONResponse({"detail": "Only the fixed sample is allowed"}, status_code=400)
+        result, ttl = hosted.run(sample_id)
+        headers = {"Cache-Control": "public, max-age=0, s-maxage=" + str(ttl)} if ttl else {"Cache-Control": "no-store"}
+        return JSONResponse(result, headers=headers)
 
     public.mount("/assets", StaticFiles(directory=dist / "assets"), name="assets")
 
