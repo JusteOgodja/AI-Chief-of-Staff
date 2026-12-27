@@ -51,3 +51,21 @@ jobs:
       - run: npm run lint
       - run: npm test
       - run: npm run build
+
+  public-demo:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Build public container
+        run: docker build -t chief-public-test .
+      - name: Verify same-origin public entry point and isolation
+        run: |
+          docker run -d --name chief-public-test -p 127.0.0.1:10000:10000 chief-public-test
+          trap 'docker logs chief-public-test; docker rm -f chief-public-test' EXIT
+          for attempt in {1..60}; do
+            curl -fsS http://127.0.0.1:10000/api/health && break
+            sleep 1
+          done
+          python scripts/smoke_public.py

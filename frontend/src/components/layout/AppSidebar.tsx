@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { NavLink, useLocation } from "react-router-dom";
 import { motion } from "framer-motion";
 import {
@@ -21,15 +20,12 @@ const navItems = [
   { to: "/review", icon: ClipboardList, label: "Needs review" },
 ];
 
-export default function AppSidebar() {
-  const [collapsed, setCollapsed] = useState(false);
+export default function AppSidebar({ collapsed, onToggle }: { collapsed: boolean; onToggle: () => void }) {
   const location = useLocation();
 
   return (
     <motion.aside
-      animate={{ width: collapsed ? 72 : 256 }}
-      transition={{ duration: 0.25, ease: "easeInOut" }}
-      className="fixed inset-y-0 left-0 z-30 flex flex-col border-r border-sidebar-border bg-sidebar"
+      className={`fixed inset-y-0 left-0 z-30 flex w-[72px] flex-col border-r border-sidebar-border bg-sidebar transition-[width] duration-200 ${collapsed ? "" : "md:w-64"}`}
     >
       {/* Logo */}
       <div className="flex h-16 items-center gap-3 px-4">
@@ -40,7 +36,7 @@ export default function AppSidebar() {
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            className="flex flex-col overflow-hidden"
+            className="hidden flex-col overflow-hidden md:flex"
           >
             <span className="text-sm font-semibold text-sidebar-primary-foreground whitespace-nowrap">
               AI Chief of Staff
@@ -76,7 +72,7 @@ export default function AppSidebar() {
               )}
               <item.icon className={`relative z-10 h-5 w-5 shrink-0 ${isActive ? "text-primary" : ""}`} />
               {!collapsed && (
-                <span className="relative z-10 whitespace-nowrap">{item.label}</span>
+                <span className="relative z-10 hidden whitespace-nowrap md:inline">{item.label}</span>
               )}
               {isActive && (
                 <motion.div
@@ -91,9 +87,10 @@ export default function AppSidebar() {
       </nav>
 
       {/* Collapse toggle */}
-      <div className="border-t border-sidebar-border p-3">
+      <div className="hidden border-t border-sidebar-border p-3 md:block">
         <button
-          onClick={() => setCollapsed(!collapsed)}
+          onClick={onToggle}
+          aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
           className="flex w-full items-center justify-center rounded-lg py-2 text-sidebar-foreground/60 transition-colors hover:bg-sidebar-accent hover:text-sidebar-primary-foreground"
         >
           <ChevronLeft

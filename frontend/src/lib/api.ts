@@ -5,7 +5,8 @@
 
 import { z } from "zod";
 
-const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL ?? '').replace(/\/$/, '');
+export const IS_PUBLIC_DEMO = import.meta.env.VITE_PUBLIC_DEMO === "true";
+const API_BASE_URL = IS_PUBLIC_DEMO ? "" : (import.meta.env.VITE_API_BASE_URL ?? '').replace(/\/$/, '');
 
 export interface QueryRequest {
   query: string;
@@ -130,6 +131,14 @@ const reviewQueueSchema = z.object({
   enabled: z.boolean(),
   items: z.array(reviewQueueItemSchema),
   total: z.number().int().nonnegative(),
+  mode: z.string().nullable().optional(),
+  replay: z.object({
+    files: z.number().int().nonnegative(),
+    states: z.record(z.number().int().nonnegative()),
+    accepted_facts: z.number().int().nonnegative(),
+    transitions: z.number().int().nonnegative(),
+    replay_mutations: z.number().int().nonnegative(),
+  }).nullable().optional(),
 });
 
 export type ReviewQueueItem = z.infer<typeof reviewQueueItemSchema>;

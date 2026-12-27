@@ -62,6 +62,36 @@ export default function NeedsReview() {
           </p>
         </header>
 
+        {data?.mode === "synthetic_oracle_replay" && data.replay && (
+          <div className="glass-card rounded-xl p-5 space-y-4 text-sm">
+            <h2 className="font-semibold text-lg">Guarded intake replay</h2>
+            <p className="text-muted-foreground">
+              The server ran the actual guard and deduplication code on a frozen fictional inbox at startup.
+              Extraction outputs are supplied from reference labels, not a live model. No visitor writes or provider calls are made.
+            </p>
+            <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+              {[
+                ["Files processed", data.replay.files],
+                ["Accepted observations", data.replay.accepted_facts],
+                ["Review transitions", data.replay.transitions],
+                ["Replay mutations", data.replay.replay_mutations],
+              ].map(([label, value]) => (
+                <div key={label} className="rounded-lg border border-border p-3">
+                  <dt className="text-xs text-muted-foreground">{label}</dt>
+                  <dd className="text-xl font-semibold">{value}</dd>
+                </div>
+              ))}
+            </dl>
+            <p className="text-muted-foreground">
+              Separate recorded local-model evaluation (26 Dec 2026, 18 fictional messages):
+              14/14 emitted facts correct, 14/18 expected facts recovered; 6/6 emitted transitions correct,
+              6/7 expected recovered; 7/7 expected pending interpretations detected. Not a reliability guarantee.{" "}
+              <a className="text-primary underline" href="https://github.com/JusteOgodja/AI-Chief-of-Staff/blob/main/docs/esim-guarded-validation.md">
+                Review methodology and limitations
+              </a>.
+            </p>
+          </div>
+        )}
         {isPending ? (
           <p role="status" className="text-sm text-muted-foreground">Loading review queue…</p>
         ) : isError || !data ? (
