@@ -56,6 +56,8 @@ recent-change query can correctly return no results.
 
 ## Public synthetic demonstration
 
+**[Open the hosted demonstration](https://ai-chief-of-staff-gamma.vercel.app/).**
+
 The separate [public demo configuration](docs/public-demo.md) supports a
 bounded, read-only web deployment: rule-based query routing, a fixed fictional
 graph, and a live execution of the actual intake guard using frozen reference
