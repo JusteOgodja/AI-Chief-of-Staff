@@ -14,15 +14,17 @@ describe("Guided workspace navigation", () => {
     expect(screen.getByRole("link", { name: /Ask the archive/ })).toHaveAttribute("href", "/agent");
     expect(screen.getByRole("link", { name: /Explore the graph/ })).toHaveAttribute("href", "/graph");
   });
-  it("provides named navigation and all six destinations on both layouts", () => {
+  it("provides a single primary navigation with all six destinations", () => {
     render(<MemoryRouter initialEntries={["/review"]}><AppLayout><h1>Review</h1></AppLayout></MemoryRouter>);
     const destinations = { "Overview": "/", "Try & review": "/review", "Ask the workspace": "/agent", "Knowledge graph": "/graph", "Decision timeline": "/changes", "Risk signals": "/conflicts" };
     for (const [label, path] of Object.entries(destinations)) {
       const links = screen.getAllByRole("link", { name: label });
-      expect(links).toHaveLength(2);
+      expect(links).toHaveLength(1);
       links.forEach(link => expect(link).toHaveAttribute("href", path));
     }
     expect(screen.getByRole("main")).toHaveAttribute("id", "main-content");
+    expect(screen.getByRole("link", { name: "Try & review" })).toHaveAttribute("aria-current", "page");
+    expect(screen.getByRole("navigation", { name: "Primary navigation" })).toBeInTheDocument();
   });
   it("carries a draft query into the input without auto-sending", () => {
     const submit = vi.fn();

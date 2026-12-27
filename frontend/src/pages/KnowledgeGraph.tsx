@@ -36,15 +36,15 @@ function layoutNodes(nodes: GraphNode[], width: number, height: number): (GraphN
 }
 
 const nodeColors: Record<NodeType, string> = {
-  person: "hsl(217, 91%, 60%)",
-  topic: "hsl(160, 84%, 39%)",
-  decision: "hsl(38, 92%, 50%)",
+  person: "#0a6071",
+  topic: "#087f86",
+  decision: "#be7947",
 };
 
 const nodeColorsLight: Record<NodeType, string> = {
-  person: "hsl(217, 91%, 60%, 0.15)",
-  topic: "hsl(160, 84%, 39%, 0.15)",
-  decision: "hsl(38, 92%, 50%, 0.15)",
+  person: "rgba(10,96,113,.15)",
+  topic: "rgba(8,127,134,.15)",
+  decision: "rgba(190,121,71,.15)",
 };
 
 export default function KnowledgeGraph() {
@@ -219,7 +219,7 @@ export default function KnowledgeGraph() {
                     y1={s.y}
                     x2={t.x}
                     y2={t.y}
-                    stroke={isHighlighted ? "hsl(217, 91%, 60%)" : "hsl(215, 16%, 47%, 0.2)"}
+                    stroke={isHighlighted ? "#0a6071" : "rgba(82,101,108,.35)"}
                     strokeWidth={isHighlighted ? Math.max(1.5, e.weight / 8) : Math.max(0.5, e.weight / 15)}
                     strokeOpacity={selectedNode ? (isHighlighted ? 0.8 : 0.1) : 0.3}
                   />
