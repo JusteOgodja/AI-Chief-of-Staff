@@ -4,7 +4,7 @@ Provides REST API endpoints for the frontend to interact with AI agents.
 """
 import logging
 from typing import Optional
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import APIRouter, Depends, FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 import uvicorn
 
@@ -23,6 +23,7 @@ app = FastAPI(
 )
 
 app.include_router(intake_review_router)
+dashboard_router = APIRouter()
 
 # Add CORS middleware
 app.add_middleware(
@@ -45,7 +46,7 @@ def get_orchestrator():
 
 # API Endpoints
 @app.get("/")
-@app.get("/api/info")
+@dashboard_router.get("/api/info")
 async def root():
     """Root endpoint - API info"""
     return {
@@ -62,11 +63,10 @@ async def root():
         }
     }
 
-@app.post("/api/query", response_model=QueryResponse)
-async def process_query(request: QueryRequest):
+@dashboard_router.post("/api/query", response_model=QueryResponse)
+async def process_query(request: QueryRequest, orch: AgentOrchestrator = Depends(get_orchestrator)):
     """Process a query using the AI agent orchestrator"""
     try:
-        orch = get_orchestrator()
         response = orch.process_query(request.query)
         
         return QueryResponse(
@@ -82,11 +82,10 @@ async def process_query(request: QueryRequest):
         logger.exception("Error processing query")
         raise HTTPException(status_code=500, detail="Internal server error") from exc
 
-@app.get("/api/graph/stats", response_model=GraphStatsResponse)
-async def get_graph_stats():
+@dashboard_router.get("/api/graph/stats", response_model=GraphStatsResponse)
+async def get_graph_stats(orch: AgentOrchestrator = Depends(get_orchestrator)):
     """Get knowledge graph statistics"""
     try:
-        orch = get_orchestrator()
         graph = orch.graph
         
         people_count = len([n for n in graph.nodes() if graph.nodes[n].get("node_type") == "person"])
@@ -108,11 +107,10 @@ async def get_graph_stats():
         logger.exception("Error getting graph stats")
         raise HTTPException(status_code=500, detail="Internal server error") from exc
 
-@app.get("/api/graph/nodes", response_model=NodesResponse)
-async def get_nodes(node_type: Optional[str] = None, limit: int = Query(50, ge=1, le=500)):
+@dashboard_router.get("/api/graph/nodes", response_model=NodesResponse)
+async def get_nodes(node_type: Optional[str] = None, limit: int = Query(50, ge=1, le=500), orch: AgentOrchestrator = Depends(get_orchestrator)):
     """Get nodes from the knowledge graph"""
     try:
-        orch = get_orchestrator()
         graph = orch.graph
         
         if node_type and node_type != "all":
@@ -139,10 +137,10 @@ async def get_nodes(node_type: Optional[str] = None, limit: int = Query(50, ge=1
         logger.exception("Error getting nodes")
         raise HTTPException(status_code=500, detail="Internal server error") from exc
 
-@app.get("/api/graph/edges", response_model=EdgesResponse)
-async def get_edges(limit: int = Query(250, ge=1, le=1000)):
+@dashboard_router.get("/api/graph/edges", response_model=EdgesResponse)
+async def get_edges(limit: int = Query(250, ge=1, le=1000), orch: AgentOrchestrator = Depends(get_orchestrator)):
     """Return directed relationships for the graph visualization."""
-    graph = get_orchestrator().graph
+    graph = orch.graph
     edges = [
         EdgeInfo(
             source=source,
@@ -155,44 +153,40 @@ async def get_edges(limit: int = Query(250, ge=1, le=1000)):
     return EdgesResponse(edges=edges[:limit], total_count=len(edges))
 
 
-@app.get("/api/changes")
-async def get_changes(hours: int = 24):
+@dashboard_router.get("/api/changes")
+async def get_changes(hours: int = Query(24, ge=1, le=876000), orch: AgentOrchestrator = Depends(get_orchestrator)):
     """Get recent changes"""
     try:
-        orch = get_orchestrator()
         changes_response = orch.memory_agent.what_changed_today(hours=hours)
         return changes_response
     except Exception as exc:
         logger.exception("Error getting changes")
         raise HTTPException(status_code=500, detail="Internal server error") from exc
 
-@app.post("/api/conflicts/detect")
-async def detect_conflicts():
+@dashboard_router.post("/api/conflicts/detect")
+async def detect_conflicts(orch: AgentOrchestrator = Depends(get_orchestrator)):
     """Detect conflicts in the system"""
     try:
-        orch = get_orchestrator()
         conflicts_response = orch.critic_agent.detect_conflicts()
         return conflicts_response
     except Exception as exc:
         logger.exception("Error detecting conflicts")
         raise HTTPException(status_code=500, detail="Internal server error") from exc
 
-@app.get("/api/overload/{person_email}")
-async def check_overload(person_email: str):
+@dashboard_router.get("/api/overload/{person_email}")
+async def check_overload(person_email: str, orch: AgentOrchestrator = Depends(get_orchestrator)):
     """Check information overload for a person"""
     try:
-        orch = get_orchestrator()
         overload_response = orch.critic_agent.detect_overload(person_email)
         return overload_response
     except Exception as exc:
         logger.exception("Error checking overload")
         raise HTTPException(status_code=500, detail="Internal server error") from exc
 
-@app.get("/api/health")
-async def health_check():
+@dashboard_router.get("/api/health")
+async def health_check(orch: AgentOrchestrator = Depends(get_orchestrator)):
     """Health check endpoint"""
     try:
-        orch = get_orchestrator()
         return {
             "status": "healthy",
             "graph_nodes": orch.graph.number_of_nodes(),
@@ -201,6 +195,8 @@ async def health_check():
     except Exception as exc:
         logger.exception("Health check failed")
         raise HTTPException(status_code=500, detail="Internal server error") from exc
+
+app.include_router(dashboard_router)
 
 if __name__ == "__main__":
     uvicorn.run(

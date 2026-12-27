@@ -1,3 +1,4 @@
+import { IS_PUBLIC_DEMO } from "@/lib/api";
 import { useLocation } from "react-router-dom";
 import { ChevronRight, Home } from "lucide-react";
 
@@ -15,7 +16,7 @@ export default function TopBar() {
   const currentRoute = routeNames[location.pathname] || { label: "Page", description: "" };
 
   return (
-    <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-border bg-background/80 backdrop-blur-lg px-6">
+    <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-border bg-background/80 backdrop-blur-lg gap-2 px-3 sm:px-6">
       {/* Left: Breadcrumb */}
       <div className="flex items-center gap-2 min-w-0">
         <div className="flex items-center gap-1.5 text-sm">
@@ -32,7 +33,7 @@ export default function TopBar() {
         </div>
       </div>
 
-      <span className="rounded-lg border border-border px-3 py-1 text-xs text-muted-foreground">Local workspace · bundled demo is synthetic</span>
+      <span className="rounded-lg border border-border px-2 py-1 text-right text-[10px] text-muted-foreground sm:px-3 sm:text-xs">{IS_PUBLIC_DEMO ? "Public demo · synthetic archived data" : "Local workspace · bundled demo is synthetic"}</span>
     </header>
   );
 }

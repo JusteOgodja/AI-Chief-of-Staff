@@ -54,6 +54,15 @@ Try **Knowledge Graph** to inspect the actual demo relationships, or ask
 recent-change query can correctly return no results.
 **What is the current truth?** reads the stored demo baseline.
 
+## Public synthetic demonstration
+
+The separate [public demo configuration](docs/public-demo.md) supports a
+bounded, read-only web deployment: rule-based query routing, a fixed fictional
+graph, and a live execution of the actual intake guard using frozen reference
+extractor outputs. It never reads local/runtime data or invokes a live model.
+The published evidence distinguishes this artificial replay from the recorded
+local-model evaluation.
+
 ## Autonomous local intake
 
 Install Ollama separately only if you need local extraction. Use a locally

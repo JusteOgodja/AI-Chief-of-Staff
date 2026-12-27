@@ -71,6 +71,19 @@ describe("Needs review", () => {
     expect(await screen.findByText(message)).toBeInTheDocument();
   });
 
+  it("labels the public replay separately from recorded model evaluation", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => Response.json({
+      enabled: true, items: [], total: 0, mode: "synthetic_oracle_replay",
+      replay: { files: 18, states: { pending_review: 7 }, accepted_facts: 18,
+        transitions: 7, replay_mutations: 0 },
+    })));
+    reviewPage();
+    expect(await screen.findByText("Guarded intake replay")).toBeInTheDocument();
+    expect(screen.getByText(/reference labels, not a live model/)).toBeInTheDocument();
+    expect(screen.getByText(/Separate recorded local-model evaluation/)).toBeInTheDocument();
+    expect(screen.getByText("Replay mutations")).toBeInTheDocument();
+  });
+
   it("shows a visible error when the API fails", async () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     vi.stubGlobal("fetch", vi.fn(async () => new Response("Unavailable", { status: 503 })));

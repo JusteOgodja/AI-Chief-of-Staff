@@ -36,7 +36,8 @@ export default function QueryInput({
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder={placeholder}
-              className={`w-full bg-transparent text-foreground placeholder:text-muted-foreground focus:outline-none ${large ? "py-5 text-lg" : "py-3.5 text-sm"}`}
+              maxLength={2000}
+              className={`min-w-0 w-full bg-transparent text-foreground placeholder:text-muted-foreground focus:outline-none ${large ? "py-5 text-lg" : "py-3.5 text-sm"}`}
             />
             <button
               type="submit"

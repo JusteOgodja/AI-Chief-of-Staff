@@ -59,7 +59,20 @@ class PendingItem(BaseModel):
     quote: str | None
 
 
+class GuardReplay(BaseModel):
+    files: int
+    states: dict[str, int]
+    accepted_facts: int
+    transitions: int
+    replay_mutations: int
+
+
 class ReviewQueue(BaseModel):
     enabled: bool
     items: list[PendingItem]
     total: int
+
+
+class ReplayReviewQueue(ReviewQueue):
+    mode: str
+    replay: GuardReplay

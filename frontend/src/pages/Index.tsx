@@ -17,7 +17,7 @@ import AppLayout from "@/components/layout/AppLayout";
 import MetricCard from "@/components/shared/MetricCard";
 import QueryInput from "@/components/shared/QueryInput";
 import ActivityTimeline from "@/components/shared/ActivityTimeline";
-import { apiClient, type GraphStats, type ChangesResponse, type ConflictsResponse } from "@/lib/api";
+import { apiClient, IS_PUBLIC_DEMO, type GraphStats, type ChangesResponse, type ConflictsResponse } from "@/lib/api";
 
 const quickActions = [
   { label: "Knowledge Graph", icon: Network, to: "/graph", desc: "Explore relationships" },
@@ -99,7 +99,7 @@ export default function Dashboard() {
               {getGreeting()}
             </h1>
             <p className="mt-1 text-sm text-muted-foreground">
-              Current local dataset,{" "}
+              {IS_PUBLIC_DEMO ? "Bundled archived synthetic dataset; today is" : "Current local dataset,"}{" "}
               {new Date().toLocaleDateString("en-US", {
                 weekday: "long",
                 month: "long",

@@ -44,7 +44,13 @@ class MemoryAgent:
             topics = self.truth.get_all_by_type("topic")
             
             return {
-                "answer": "Current organizational truth:",
+                "answer": "Current organizational truth (stored decisions and topics):",
+                "results": [
+                    {"content": entry.content, "timestamp": entry.timestamp,
+                     "source": entry.source_event_id, "type": entry.entity_type,
+                     "version": entry.version, "confidence": entry.confidence}
+                    for entry in decisions[-5:] + topics[-5:]
+                ],
                 "decisions": [
                     {
                         "content": d.content,
@@ -107,6 +113,12 @@ class MemoryAgent:
         
         return {
             "answer": f"Context for {person_id}:",
+            "results": [
+                {"content": entry.content, "timestamp": entry.timestamp,
+                 "source": entry.source_event_id, "type": entry.entity_type,
+                 "version": entry.version, "confidence": entry.confidence}
+                for entry in relevant_entries[:5]
+            ],
             "relevant_truth": [
                 {
                     "content": e.content,
